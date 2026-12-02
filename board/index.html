@@ -407,7 +407,13 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         AGENT_ID_CONTRACT: "0x60b9262456de011f7d15a54cdd8c48baaa8b022f", // SPACE ID Agent ID, BNB Chain
         GATEBOARD_ADDRESS: "0xa3e2ee2d4f0df7ab8ebc497790f50bf5a7a39d6c", // GateBoard, deployed on BNB Chain mainnet
         CHAIN_ID_HEX: "0x38", // BNB Chain mainnet = 56
-        BSC_RPC: "https://bsc-dataseed.binance.org",
+        BSC_RPCS: [
+          "https://bsc-dataseed.binance.org/",
+          "https://bsc-dataseed1.defibit.io/",
+          "https://bsc.publicnode.com",
+          "https://1rpc.io/bnb",
+          "https://rpc.ankr.com/bsc"
+        ],
         DEADLINE_UTC: "2026-12-09T08:00:00Z"
       };
 
@@ -432,6 +438,8 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         gate: "disconnected", // nowallet | disconnected | wrongnetwork | checking | holder | nonholder | error
         balance: null,
         bounties: [],
+        boardLoading: true, // first board read is in flight until loadBoard settles
+        boardError: false,
         live: !!CONFIG.GATEBOARD_ADDRESS
       };
 
@@ -582,15 +590,26 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
 
       /* ---------- chain reads (public RPC, no wallet needed) ---------- */
       async function ethCall(to, data) {
-        const res = await fetch(CONFIG.BSC_RPC, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] })
-        });
-        if (!res.ok) throw new Error("RPC request failed (" + res.status + ")");
-        const json = await res.json();
-        if (json.error) throw new Error(json.error.message || "RPC error");
-        return json.result;
+        let lastError = null;
+        for (const rpc of CONFIG.BSC_RPCS) {
+          try {
+            const res = await fetch(rpc, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] })
+            });
+            if (!res.ok) throw new Error("RPC request failed (" + res.status + ")");
+            const json = await res.json();
+            if (json.error) throw new Error(json.error.message || "RPC error");
+            if (typeof json.result !== "string" || !/^0x[0-9a-fA-F]+$/.test(json.result)) {
+              throw new Error("Invalid eth_call result from RPC");
+            }
+            return json.result;
+          } catch (e) {
+            lastError = e;
+          }
+        }
+        throw lastError;
       }
 
       /* ---------- gate check ---------- */
@@ -776,7 +795,13 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         if (state.live && !list.length) {
           const d = document.createElement("div");
           d.className = "empty-note";
-          d.textContent = "No bounties on-chain yet. Be the first Agent ID holder to post one.";
+          if (state.boardError) {
+            d.textContent = "Couldn't read the board from BNB Chain — tap Refresh to try again.";
+          } else if (state.boardLoading) {
+            d.textContent = "Reading the board from BNB Chain…";
+          } else {
+            d.textContent = "No bounties on-chain yet. Be the first Agent ID holder to post one.";
+          }
           els.boardList.appendChild(d);
           return;
         }
@@ -789,7 +814,10 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
           renderBoard();
           return;
         }
+        state.boardLoading = true;
+        state.boardError = false;
         els.boardMsg.textContent = "Reading the board from BNB Chain…";
+        renderBoard();
         try {
           const countHex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.bountyCount);
           const count = Number(BigInt(countHex));
@@ -808,10 +836,14 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
             });
           }
           state.bounties = out;
+          state.boardLoading = false;
           els.boardMsg.textContent = count === 0 ? "" : "Showing " + out.length + " of " + count + " bounties, newest first.";
           renderBoard();
         } catch (e) {
+          state.boardLoading = false;
+          state.boardError = true;
           els.boardMsg.textContent = "Couldn't read the board: " + shortError(e) + " Tap Refresh to try again.";
+          renderBoard();
         }
       }
 
