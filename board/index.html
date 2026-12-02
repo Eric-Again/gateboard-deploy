@@ -838,14 +838,17 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
           const cap = Math.min(count, 100);
           for (let i = 0; i < cap; i++) {
             const hex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.getBounty + encodeUint(i), 450, false);
+            const cleanHex = hex.replace(/^0x/, "");
+            const tupleOffset = Number(uintAt(hex, 0));
+            const tupleHex = (tupleOffset > 0 && tupleOffset * 2 <= cleanHex.length) ? "0x" + cleanHex.slice(tupleOffset * 2) : hex;
             out.push({
-              id: Number(uintAt(hex, 0)),
-              creator: addressAt(hex, 1),
-              claimer: addressAt(hex, 2),
-              title: stringAt(hex, 3),
-              description: stringAt(hex, 4),
-              status: Number(uintAt(hex, 5)),
-              createdAt: uintAt(hex, 6)
+              id: Number(uintAt(tupleHex, 0)),
+              creator: addressAt(tupleHex, 1),
+              claimer: addressAt(tupleHex, 2),
+              title: stringAt(tupleHex, 3),
+              description: stringAt(tupleHex, 4),
+              status: Number(uintAt(tupleHex, 5)),
+              createdAt: uintAt(tupleHex, 6)
             });
           }
           state.bounties = out;
