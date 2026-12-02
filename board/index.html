@@ -411,8 +411,7 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
           "https://bsc-dataseed.binance.org/",
           "https://bsc-dataseed1.defibit.io/",
           "https://bsc.publicnode.com",
-          "https://1rpc.io/bnb",
-          "https://rpc.ankr.com/bsc"
+          "https://1rpc.io/bnb"
         ],
         DEADLINE_UTC: "2026-12-09T08:00:00Z"
       };
@@ -589,14 +588,17 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
       }
 
       /* ---------- chain reads (public RPC, no wallet needed) ---------- */
-      async function ethCall(to, data) {
+      async function ethCall(to, data, expectedLength, exactLength) {
         let lastError = null;
         for (const rpc of CONFIG.BSC_RPCS) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
           try {
             const res = await fetch(rpc, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] })
+              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] }),
+              signal: controller.signal
             });
             if (!res.ok) throw new Error("RPC request failed (" + res.status + ")");
             const json = await res.json();
@@ -604,9 +606,20 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
             if (typeof json.result !== "string" || !/^0x[0-9a-fA-F]+$/.test(json.result)) {
               throw new Error("Invalid eth_call result from RPC");
             }
+            if (typeof expectedLength === "number") {
+              if (exactLength) {
+                if (json.result.length !== expectedLength) {
+                  throw new Error("Invalid eth_call result length from RPC");
+                }
+              } else if (json.result.length < expectedLength) {
+                throw new Error("Invalid eth_call result length from RPC");
+              }
+            }
             return json.result;
           } catch (e) {
             lastError = e;
+          } finally {
+            clearTimeout(timeoutId);
           }
         }
         throw lastError;
@@ -672,7 +685,7 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
           if (state.chainId !== CONFIG.CHAIN_ID_HEX) { state.gate = "wrongnetwork"; renderGate(); return; }
           state.gate = "checking"; renderGate();
           const data = SEL.balanceOf + encodeAddress(state.account);
-          const result = await ethCall(CONFIG.AGENT_ID_CONTRACT, data);
+          const result = await ethCall(CONFIG.AGENT_ID_CONTRACT, data, 66, true);
           state.balance = BigInt(result).toString();
           state.gate = BigInt(result) > 0n ? "holder" : "nonholder";
           renderGate();
@@ -819,12 +832,12 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         els.boardMsg.textContent = "Reading the board from BNB Chain…";
         renderBoard();
         try {
-          const countHex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.bountyCount);
+          const countHex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.bountyCount, 66, true);
           const count = Number(BigInt(countHex));
           const out = [];
           const cap = Math.min(count, 100);
           for (let i = 0; i < cap; i++) {
-            const hex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.getBounty + encodeUint(i));
+            const hex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.getBounty + encodeUint(i), 450, false);
             out.push({
               id: Number(uintAt(hex, 0)),
               creator: addressAt(hex, 1),
