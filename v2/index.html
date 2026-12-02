@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GateBoard V2 Deploy — standalone</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b0e13; color: #e8ecf1; line-height: 1.5; }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 24px; margin: 8px 0 4px; }
+h2 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 8px 0; color: #c3cad4; }
+code { word-break: break-all; }
+.card { background: #161b23; border: 1px solid #2a323f; border-radius: 12px; padding: 16px; margin: 12px 0; }
+button { display: block; width: 100%; padding: 16px; margin: 10px 0; font-size: 18px; font-weight: 700; border: 0; border-radius: 12px; cursor: pointer; }
+#connectBtn { background: #f0b90b; color: #111; }
+#deployBtn { background: #22c55e; color: #06210f; }
+button:disabled { background: #3a4350; color: #8a94a3; cursor: not-allowed; }
+button.small { width: auto; display: inline-block; padding: 8px 14px; font-size: 14px; margin: 6px 6px 0 0; background: #2a323f; color: #e8ecf1; }
+#status { background: #1c2530; border: 1px solid #2a323f; border-radius: 10px; padding: 12px; margin: 12px 0; white-space: pre-wrap; word-break: break-word; font-size: 14px; min-height: 44px; }
+#diag { background: #11161d; border: 1px solid #2a323f; border-radius: 10px; padding: 12px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.err { color: #ff8a8a; }
+.ok { color: #7ee2a0; }
+.muted { color: #8a94a3; font-size: 13px; }
+pre { background: #11161d; border: 1px solid #2a323f; border-radius: 10px; padding: 12px; overflow: auto; font-size: 12px; max-height: 320px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #232b36; }
+.kv:last-child { border-bottom: 0; }
+.kv b { font-weight: 600; }
+.addr { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+<h1>GateBoard V2 Deploy</h1>
+<p>Standalone deploy page — no wrapper, no frame. Open this link <b>inside your wallet app's own browser</b> (Binance Web3 Discover, Zerion Browser tab, Rabby Browser, Trust Wallet Browser). Not in Safari, and not by tapping a link in Muse.</p>
+<p class="muted">GateBoard V2 — Agent ID-gated creator bounty board. Only Agent ID holders can post or apply. The poster picks one applicant, and a deadline sets the post-by time. No funds held, no owner, no admin, no fee. This page never asks for a seed phrase or private key.</p>
+
+<div class="card">
+<h2 style="margin-top:0">1 &middot; Connect Wallet</h2>
+<button id="connectBtn">Connect Wallet</button>
+<div id="status">Not connected yet.</div>
+<div class="kv"><span>Address</span><b id="addr" class="addr">—</b></div>
+<div class="kv"><span>BNB balance</span><b id="bal">—</b></div>
+<div class="kv"><span>Network</span><b id="chain">—</b></div>
+<div class="kv"><span>Agent ID held?</span><b id="agent">—</b></div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Wallet check (diagnostics)</h2>
+<div id="diag">Checking…</div>
+<button class="small" id="copyDiagBtn">Copy diagnostics</button>
+<button class="small" id="refreshDiagBtn">Re-check now</button>
+<p class="muted">If Connect still says no wallet, tap "Copy diagnostics" and paste it to Muse — it shows exactly what this page can see.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">2 &middot; Deploy the contract</h2>
+<p>Sends one contract-creation transaction on BNB Smart Chain mainnet (chain ID 56). The only constructor argument is the Agent ID contract, already baked into the deploy data.</p>
+<button id="deployBtn" disabled>Deploy GateBoard V2</button>
+<div class="kv"><span>Transaction</span><b id="txhash" class="addr">—</b></div>
+<div class="kv"><span>Deployed address</span><b id="deployed" class="addr">—</b></div>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">3 &middot; Save your contract address</h2>
+<p>When the deploy confirms, your new GateBoard V2 address appears above. Send it to Muse — the board page will be pointed at the new V2 contract.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">What's being deployed</h2>
+<div class="kv"><span>Contract</span><b>GateBoard V2 — Agent ID-gated creator bounty board</b></div>
+<div class="kv"><span>New in V2</span><b>Apply, pick a claimer, post-by deadline</b></div>
+<div class="kv"><span>Network</span><b>BNB Smart Chain mainnet (chain ID 56)</b></div>
+<div class="kv"><span>Agent ID contract</span><b class="addr">0x60b9262456de011f7d15a54cdd8c48baaa8b022f</b></div>
+<div class="kv"><span>Value sent</span><b>0 BNB (no funds held)</b></div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">BscScan verification settings</h2>
+<div class="kv"><span>Compiler</span><b>solc 0.8.20</b></div>
+<div class="kv"><span>License</span><b>MIT</b></div>
+<div class="kv"><span>Optimizer</span><b>Enabled, 200 runs</b></div>
+<div class="kv"><span>Constructor argument</span><b class="addr">0x60b9262456de011f7d15a54cdd8c48baaa8b022f</b></div>
+<p class="muted">Verify with the exact source below and these settings. BscScan normally fills the constructor argument from the deploy transaction.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">GateBoard.sol</h2>
+<button class="small" id="copySolBtn">Copy source</button>
+<pre id="solSrc">// SPDX-License-Identifier: MIT
+// GateBoard V2 — Agent ID-gated creator bounty board
+// Binance Agent ID Hackathon (Binance Wallet x BNB Chain)
+// Submissions: 18 Nov - 9 Dec 2026 08:00 UTC
+// Agent ID contract (BNB Chain): 0x60b9262456de011f7d15a54cdd8c48baaa8b022f
+//   SPACE ID Agent ID, ERC-721, non-transferable, name.ai
+//   Check: balanceOf(address) &gt; 0 means the address holds an Agent ID.
+//
+// What v2 adds over v1 (same gate, same no-funds design):
+//   - APPLY: any Agent ID holder can apply to an Open bounty. First-come
+//     claiming is gone — the poster picks who gets the work.
+//   - PICK: the poster picks one applicant, who becomes the claimer.
+//     The pick is on-chain and binding; nobody else can take the bounty.
+//   - DEADLINE: the poster sets a post-by time (unix timestamp, 0 = none).
+//     Applications and picks must happen before it. If the claimer misses
+//     it, anyone can expire the claim and the bounty reopens, so the
+//     poster can pick another applicant instead of the bounty being stuck.
+//
+// What stays the same as v1:
+//   - Only Agent ID holders can post or apply. Anyone can read the board.
+//   - No funds are held by this contract. No BNB is deposited, escrowed,
+//     or paid out on-chain. Payment for a completed bounty is arranged
+//     off-chain between poster and claimer.
+//   - No owner, no admin, no mint, no pause, no fee, no upgrade.
+//   - The poster marks a bounty Done after checking the work is live
+//     (e.g. the post&#x27;s timestamp is on or before the deadline). Marking
+//     Done is deliberately NOT deadline-gated, so a poster who verifies
+//     late can still close a bounty that was posted on time.
+//
+// Safety / hackathon red lines (Binance rules):
+//   - No web QR-code login for Agentic Wallet. This contract does
+//     not log anyone in. The frontend connects to the user&#x27;s own
+//     injected wallet and every transaction is confirmed by the user
+//     in their own wallet.
+//   - No bypass of user confirmation, no unauthorized transfers,
+//     no collection of seed phrases / private keys / pairing codes.
+//   - No &quot;Binance&quot; / &quot;BNB&quot; branding impersonation in the name.
+//     GateBoard is an independent entry, not affiliated with Binance.
+//
+// Deployment: BNB Chain mainnet (chainId 56), Solidity ^0.8.20,
+//   optimizer ON, 200 runs. Verify on BscScan with this exact source
+//   (MIT, constructor arg = Agent ID address above).
+
+pragma solidity ^0.8.20;
+
+interface IAgentID {
+    function balanceOf(address owner) external view returns (uint256);
+}
+
+contract GateBoardV2 {
+    IAgentID public immutable agentId;
+
+    // 0 = Open, 1 = Claimed, 2 = Done, 3 = Cancelled
+    struct Bounty {
+        uint256 id;
+        address creator;
+        address claimer;
+        string title;
+        string description;
+        uint256 deadline; // unix timestamp, 0 = no deadline
+        uint8 status;
+        uint256 createdAt;
+    }
+
+    uint256 public bountyCount;
+    mapping(uint256 =&gt; Bounty) private _bounties;
+    mapping(uint256 =&gt; address[]) private _applicants;
+    mapping(uint256 =&gt; mapping(address =&gt; bool)) private _applied;
+
+    event BountyCreated(uint256 indexed id, address indexed creator, uint256 deadline);
+    event BountyApplied(uint256 indexed id, address indexed applicant);
+    event ClaimerPicked(uint256 indexed id, address indexed claimer);
+    event BountyCompleted(uint256 indexed id, address indexed creator);
+    event BountyCancelled(uint256 indexed id, address indexed creator);
+    event ClaimExpired(uint256 indexed id, address indexed claimer);
+
+    error AgentIdRequired();
+    error BountyNotFound();
+    error BountyNotOpen();
+    error BountyNotClaimed();
+    error CannotApplyOwn();
+    error AlreadyApplied();
+    error NotApplicant();
+    error NotCreator();
+    error EmptyTitle();
+    error TitleTooLong();
+    error DescriptionTooLong();
+    error DeadlineInPast();
+    error DeadlinePassed();
+    error ClaimNotExpired();
+
+    constructor(address agentIdAddress) {
+        agentId = IAgentID(agentIdAddress);
+    }
+
+    function hasAgentId(address user) public view returns (bool) {
+        return agentId.balanceOf(user) &gt; 0;
+    }
+
+    modifier onlyAgentHolder() {
+        if (!hasAgentId(msg.sender)) revert AgentIdRequired();
+        _;
+    }
+
+    function _beforeDeadline(Bounty storage b) internal view {
+        if (b.deadline != 0 &amp;&amp; block.timestamp &gt; b.deadline) revert DeadlinePassed();
+    }
+
+    /// @notice Post a bounty. deadline is a unix timestamp, 0 = no deadline.
+    function createBounty(string calldata title, string calldata description, uint256 deadline)
+        external
+        onlyAgentHolder
+        returns (uint256 id)
+    {
+        if (bytes(title).length == 0) revert EmptyTitle();
+        if (bytes(title).length &gt; 100) revert TitleTooLong();
+        if (bytes(description).length &gt; 500) revert DescriptionTooLong();
+        if (deadline != 0 &amp;&amp; deadline &lt;= block.timestamp) revert DeadlineInPast();
+
+        id = bountyCount;
+        _bounties[id] = Bounty({
+            id: id,
+            creator: msg.sender,
+            claimer: address(0),
+            title: title,
+            description: description,
+            deadline: deadline,
+            status: 0,
+            createdAt: block.timestamp
+        });
+        bountyCount = id + 1;
+
+        emit BountyCreated(id, msg.sender, deadline);
+    }
+
+    /// @notice Apply to an Open bounty. The poster picks one applicant.
+    function applyToBounty(uint256 id) external onlyAgentHolder {
+        Bounty storage b = _bounties[id];
+        if (b.creator == address(0)) revert BountyNotFound();
+        if (b.status != 0) revert BountyNotOpen();
+        if (msg.sender == b.creator) revert CannotApplyOwn();
+        if (_applied[id][msg.sender]) revert AlreadyApplied();
+        _beforeDeadline(b);
+
+        _applied[id][msg.sender] = true;
+        _applicants[id].push(msg.sender);
+        emit BountyApplied(id, msg.sender);
+    }
+
+    /// @notice Poster picks one applicant as the claimer. Binding on-chain.
+    function pickClaimer(uint256 id, address applicant) external {
+        Bounty storage b = _bounties[id];
+        if (b.creator == address(0)) revert BountyNotFound();
+        if (b.status != 0) revert BountyNotOpen();
+        if (msg.sender != b.creator) revert NotCreator();
+        if (!_applied[id][applicant]) revert NotApplicant();
+        _beforeDeadline(b);
+
+        b.claimer = applicant;
+        b.status = 1;
+        emit ClaimerPicked(id, applicant);
+    }
+
+    /// @notice Poster marks the bounty Done after checking the work is live.
+    /// Not deadline-gated: a late check of on-time work can still close it.
+    function completeBounty(uint256 id) external {
+        Bounty storage b = _bounties[id];
+        if (b.creator == address(0)) revert BountyNotFound();
+        if (b.status != 1) revert BountyNotClaimed();
+        if (msg.sender != b.creator) revert NotCreator();
+
+        b.status = 2;
+        emit BountyCompleted(id, msg.sender);
+    }
+
+    function cancelBounty(uint256 id) external {
+        Bounty storage b = _bounties[id];
+        if (b.creator == address(0)) revert BountyNotFound();
+        if (b.status != 0) revert BountyNotOpen();
+        if (msg.sender != b.creator) revert NotCreator();
+
+        b.status = 3;
+        emit BountyCancelled(id, msg.sender);
+    }
+
+    /// @notice Reopen a Claimed bounty whose deadline has passed. Anyone can
+    /// call it; the applicants stay listed so the poster can pick another.
+    function expireClaim(uint256 id) external {
+        Bounty storage b = _bounties[id];
+        if (b.creator == address(0)) revert BountyNotFound();
+        if (b.status != 1) revert BountyNotClaimed();
+        if (b.deadline == 0 || block.timestamp &lt;= b.deadline) revert ClaimNotExpired();
+
+        address oldClaimer = b.claimer;
+        b.claimer = address(0);
+        b.status = 0;
+        emit ClaimExpired(id, oldClaimer);
+    }
+
+    function getBounty(uint256 id) external view returns (Bounty memory) {
+        Bounty memory b = _bounties[id];
+        if (b.creator == address(0)) revert BountyNotFound();
+        return b;
+    }
+
+    function getBounties(uint256 start, uint256 count)
+        external
+        view
+        returns (Bounty[] memory out)
+    {
+        if (start &gt;= bountyCount) return new Bounty[](0);
+        uint256 end = start + count;
+        if (end &gt; bountyCount) end = bountyCount;
+        out = new Bounty[](end - start);
+        for (uint256 i = start; i &lt; end; i++) {
+            out[i - start] = _bounties[i];
+        }
+    }
+
+    function getApplicants(uint256 id) external view returns (address[] memory) {
+        if (_bounties[id].creator == address(0)) revert BountyNotFound();
+        return _applicants[id];
+    }
+
+    function applicantCount(uint256 id) external view returns (uint256) {
+        if (_bounties[id].creator == address(0)) revert BountyNotFound();
+        return _applicants[id].length;
+    }
+
+    function hasApplied(uint256 id, address applicant) external view returns (bool) {
+        return _applied[id][applicant];
+    }
+}
+</pre>
+</div>
+<p class="muted">Standalone page. No libraries, no fonts, no server, no tracking. Deploy data is fixed and identical to the compiled build (solc 0.8.20, optimizer on, 200 runs).</p>
+</main>
+<script>
+"use strict";
+var AGENT_ID = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
+var DEPLOY_DATA = "0x60a060405234801561000f575f80fd5b506040516115e53803806115e583398101604081905261002e9161003f565b6001600160a01b031660805261006c565b5f6020828403121561004f575f80fd5b81516001600160a01b0381168114610065575f80fd5b9392505050565b60805161155a61008b5f395f818161022b0152610ade015261155a5ff3fe608060405234801561000f575f80fd5b50600436106100e5575f3560e01c80634eab3ef211610088578063d12e4ff511610063578063d12e4ff514610200578063e5e5dff114610213578063e84f43b714610226578063ee8c4bbf14610265575f80fd5b80634eab3ef2146101855780636cf5d86e146101a8578063a39bf544146101c8575f80fd5b80632bfa7d60116100c35780632bfa7d60146101245780633d3b5dab1461014a5780633e362c961461016a578063462f50a714610172575f80fd5b80630a63163a146100e9578063139005ab146100fe57806315d3180614610111575b5f80fd5b6100fc6100f7366004611093565b610285565b005b6100fc61010c3660046110bd565b6103bb565b6100fc61011f3660046110bd565b610489565b610137610132366004611119565b61057b565b6040519081526020015b60405180910390f35b61015d610158366004611187565b6107df565b6040516101419190611273565b6101375f5481565b6101376101803660046110bd565b610a72565b6101986101933660046112d3565b610abb565b6040519015158152602001610141565b6101bb6101b63660046110bd565b610b4e565b60405161014191906112f3565b6101986101d6366004611093565b5f9182526003602090815260408084206001600160a01b0393909316845291905290205460ff1690565b6100fc61020e3660046110bd565b610bf0565b6100fc6102213660046110bd565b610d63565b61024d7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b039091168152602001610141565b6102786102733660046110bd565b610e2f565b604051610141919061133f565b5f828152600160208190526040909120908101546001600160a01b03166102bf576040516324ce57e760e21b815260040160405180910390fd5b600681015460ff16156102e557604051631213349960e21b815260040160405180910390fd5b60018101546001600160a01b03163314610312576040516393687c0b60e01b815260040160405180910390fd5b5f8381526003602090815260408083206001600160a01b038616845290915290205460ff166103545760405163b287a82f60e01b815260040160405180910390fd5b61035d81610fed565b6002810180546001600160a01b0319166001600160a01b03841690811790915560068201805460ff1916600117905560405184907f75fd02867934db6fc5f8d8f522c298d2739feb464024c8864de7054fa6037f15905f90a3505050565b5f818152600160208190526040909120908101546001600160a01b03166103f5576040516324ce57e760e21b815260040160405180910390fd5b600681015460ff1660011461041d576040516356f4153160e11b815260040160405180910390fd5b60018101546001600160a01b0316331461044a576040516393687c0b60e01b815260040160405180910390fd5b60068101805460ff19166002179055604051339083907f6e80468476477173385310bec3d541a056f5384af669a4220a2b0e367b8f5ed6905f90a35050565b5f818152600160208190526040909120908101546001600160a01b03166104c3576040516324ce57e760e21b815260040160405180910390fd5b600681015460ff166001146104eb576040516356f4153160e11b815260040160405180910390fd5b60058101541580610500575080600501544211155b1561051e5760405163cca0f30760e01b815260040160405180910390fd5b6002810180546001600160a01b0319811690915560068201805460ff191690556040516001600160a01b0390911690819084907fa01f4580d13af8b2fcc988b3e0d01a43aa7310fe0474086214978fab1175ecdf905f90a3505050565b5f61058533610abb565b6105a2576040516341aaf0fd60e01b815260040160405180910390fd5b5f8590036105c3576040516352ddcdef60e11b815260040160405180910390fd5b60648511156105e5576040516324a25c5760e01b815260040160405180910390fd5b6101f483111561060857604051630d7cfc5960e41b815260040160405180910390fd5b81158015906106175750428211155b156106355760405163017d800b60e71b815260040160405180910390fd5b5f549050604051806101000160405280828152602001336001600160a01b031681526020015f6001600160a01b0316815260200187878080601f0160208091040260200160405190810160405280939291908181526020018383808284375f92019190915250505090825250604080516020601f8801819004810282018101909252868152918101919087908790819084018382808284375f9201829052509385525050506020808301869052604080840183905242606094850152858352600180835292819020855181559185015192820180546001600160a01b039485166001600160a01b031991821617909155908501516002830180549190941691161790915590820151600382019061074c90826113eb565b506080820151600482019061076190826113eb565b5060a0820151600582015560c082015160068201805460ff191660ff90921691909117905560e09091015160079091015561079d8160016114bb565b5f55604051828152339082907f1b5e39b039983ddb5862b33842ac157179867c6df1a61f69c50465fd14017f6e9060200160405180910390a395945050505050565b60605f54831061082157604080515f8082526020820190925290610819565b610806611024565b8152602001906001900390816107fe5790505b509050610a6c565b5f61082c83856114bb565b90505f5481111561083b57505f545b61084584826114ce565b67ffffffffffffffff81111561085d5761085d611351565b60405190808252806020026020018201604052801561089657816020015b610883611024565b81526020019060019003908161087b5790505b509150835b81811015610a69575f8181526001602081815260409283902083516101008101855281548152928101546001600160a01b03908116928401929092526002810154909116928201929092526003820180549192916060840191906108fe90611365565b80601f016020809104026020016040519081016040528092919081815260200182805461092a90611365565b80156109755780601f1061094c57610100808354040283529160200191610975565b820191905f5260205f20905b81548152906001019060200180831161095857829003601f168201915b5050505050815260200160048201805461098e90611365565b80601f01602080910402602001604051908101604052809291908181526020018280546109ba90611365565b8015610a055780601f106109dc57610100808354040283529160200191610a05565b820191905f5260205f20905b8154815290600101906020018083116109e857829003601f168201915b505050918352505060058201546020820152600682015460ff16604082015260079091015460609091015283610a3b87846114ce565b81518110610a4b57610a4b6114e1565b60200260200101819052508080610a61906114f5565b91505061089b565b50505b92915050565b5f818152600160208190526040822001546001600160a01b0316610aa9576040516324ce57e760e21b815260040160405180910390fd5b505f9081526002602052604090205490565b6040516370a0823160e01b81526001600160a01b0382811660048301525f9182917f000000000000000000000000000000000000000000000000000000000000000016906370a0823190602401602060405180830381865afa158015610b23573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610b47919061150d565b1192915050565b5f81815260016020819052604090912001546060906001600160a01b0316610b89576040516324ce57e760e21b815260040160405180910390fd5b5f8281526002602090815260409182902080548351818402810184019094528084529091830182828015610be457602002820191905f5260205f20905b81546001600160a01b03168152600190910190602001808311610bc6575b50505050509050919050565b610bf933610abb565b610c16576040516341aaf0fd60e01b815260040160405180910390fd5b5f818152600160208190526040909120908101546001600160a01b0316610c50576040516324ce57e760e21b815260040160405180910390fd5b600681015460ff1615610c7657604051631213349960e21b815260040160405180910390fd5b60018101546001600160a01b03163303610ca3576040516341e10b0d60e01b815260040160405180910390fd5b5f82815260036020908152604080832033845290915290205460ff1615610cdc5760405162540c0360e11b815260040160405180910390fd5b610ce581610fed565b5f82815260036020908152604080832033808552908352818420805460ff191660019081179091558685526002845282852080549182018155855292842090920180546001600160a01b0319168317905551909184917fc5bcb1b72fe29be7aa73d1b243fb34955476f3e136ca79870edf9d64bf9d307f9190a35050565b5f818152600160208190526040909120908101546001600160a01b0316610d9d576040516324ce57e760e21b815260040160405180910390fd5b600681015460ff1615610dc357604051631213349960e21b815260040160405180910390fd5b60018101546001600160a01b03163314610df0576040516393687c0b60e01b815260040160405180910390fd5b60068101805460ff19166003179055604051339083907fbe34663bc2803ca9be398afdbd7e0bd537378360b743b76b170e3421fbe38450905f90a35050565b610e37611024565b5f82815260016020818152604080842081516101008101835281548152938101546001600160a01b0390811693850193909352600281015490921690830152600381018054606084019190610e8b90611365565b80601f0160208091040260200160405190810160405280929190818152602001828054610eb790611365565b8015610f025780601f10610ed957610100808354040283529160200191610f02565b820191905f5260205f20905b815481529060010190602001808311610ee557829003601f168201915b50505050508152602001600482018054610f1b90611365565b80601f0160208091040260200160405190810160405280929190818152602001828054610f4790611365565b8015610f925780601f10610f6957610100808354040283529160200191610f92565b820191905f5260205f20905b815481529060010190602001808311610f7557829003601f168201915b50505091835250506005820154602080830191909152600683015460ff1660408301526007909201546060909101528101519091506001600160a01b0316610a6c576040516324ce57e760e21b815260040160405180910390fd5b6005810154158015906110035750806005015442115b156110215760405163387b2e5560e11b815260040160405180910390fd5b50565b6040518061010001604052805f81526020015f6001600160a01b031681526020015f6001600160a01b0316815260200160608152602001606081526020015f81526020015f60ff1681526020015f81525090565b80356001600160a01b038116811461108e575f80fd5b919050565b5f80604083850312156110a4575f80fd5b823591506110b460208401611078565b90509250929050565b5f602082840312156110cd575f80fd5b5035919050565b5f8083601f8401126110e4575f80fd5b50813567ffffffffffffffff8111156110fb575f80fd5b602083019150836020828501011115611112575f80fd5b9250929050565b5f805f805f6060868803121561112d575f80fd5b853567ffffffffffffffff80821115611144575f80fd5b61115089838a016110d4565b90975095506020880135915080821115611168575f80fd5b50611175888289016110d4565b96999598509660400135949350505050565b5f8060408385031215611198575f80fd5b50508035926020909101359150565b5f81518084525f5b818110156111cb576020818501810151868301820152016111af565b505f602082860101526020601f19601f83011685010191505092915050565b5f61010082518452602083015160018060a01b0380821660208701528060408601511660408701525050606083015181606086015261122b828601826111a7565b9150506080830151848203608086015261124582826111a7565b91505060a083015160a085015260ff60c08401511660c085015260e083015160e08501528091505092915050565b5f602080830181845280855180835260408601915060408160051b87010192508387015f5b828110156112c657603f198886030184526112b48583516111ea565b94509285019290850190600101611298565b5092979650505050505050565b5f602082840312156112e3575f80fd5b6112ec82611078565b9392505050565b602080825282518282018190525f9190848201906040850190845b818110156113335783516001600160a01b03168352928401929184019160010161130e565b50909695505050505050565b602081525f6112ec60208301846111ea565b634e487b7160e01b5f52604160045260245ffd5b600181811c9082168061137957607f821691505b60208210810361139757634e487b7160e01b5f52602260045260245ffd5b50919050565b601f8211156113e6575f81815260208120601f850160051c810160208610156113c35750805b601f850160051c820191505b818110156113e2578281556001016113cf565b5050505b505050565b815167ffffffffffffffff81111561140557611405611351565b611419816114138454611365565b8461139d565b602080601f83116001811461144c575f84156114355750858301515b5f19600386901b1c1916600185901b1785556113e2565b5f85815260208120601f198616915b8281101561147a5788860151825594840194600190910190840161145b565b508582101561149757878501515f19600388901b60f8161c191681555b5050505050600190811b01905550565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610a6c57610a6c6114a7565b81810381811115610a6c57610a6c6114a7565b634e487b7160e01b5f52603260045260245ffd5b5f60018201611506576115066114a7565b5060010190565b5f6020828403121561151d575f80fd5b505191905056fea2646970667358221220820720120464ce7595615db9076908c3c50eaf30932fa1b8a601f880d623d78964736f6c6343000814003300000000000000000000000060b9262456de011f7d15a54cdd8c48baaa8b022f";
+var CHAIN_ID_HEX = "0x38"; // 56
+var provider = null;
+var account = null;
+var eip6963 = [];
+
+function el(id){ return document.getElementById(id); }
+function setStatus(msg, cls){ var s = el("status"); s.textContent = msg; s.className = cls || ""; }
+function hexToInt(h){ try { return parseInt(h, 16); } catch (e) { return null; } }
+
+function isUsable(p){
+  return p && typeof p.request === "function";
+}
+function findProvider(){
+  // 1. Binance Web3 Wallet
+  try { if (window.binancew3w && isUsable(window.binancew3w.ethereum)) return window.binancew3w.ethereum; } catch (e) {}
+  // 2. Standard injected provider
+  try { if (isUsable(window.ethereum)) return window.ethereum; } catch (e) {}
+  // 3. BinanceChain
+  try { if (isUsable(window.BinanceChain)) return window.BinanceChain; } catch (e) {}
+  // 4. Any isBinance entry in providers array
+  try {
+    if (window.ethereum && window.ethereum.providers) {
+      for (var i = 0; i < window.ethereum.providers.length; i++) {
+        var p = window.ethereum.providers[i];
+        if (p && p.isBinance && isUsable(p)) return p;
+      }
+    }
+  } catch (e) {}
+  // 5. Any EIP-6963 announced provider
+  for (var j = 0; j < eip6963.length; j++) {
+    if (isUsable(eip6963[j].provider)) return eip6963[j].provider;
+  }
+  // 6. First usable provider in providers array
+  try {
+    if (window.ethereum && window.ethereum.providers) {
+      for (var k = 0; k < window.ethereum.providers.length; k++) {
+        if (isUsable(window.ethereum.providers[k])) return window.ethereum.providers[k];
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function rescanProvider(){
+  provider = findProvider();
+  return provider;
+}
+
+// EIP-6963 discovery (Zerion, Rabby, etc. announce this way)
+window.addEventListener("eip6963:announceProvider", function(ev){
+  try {
+    var d = ev.detail || {};
+    var name = (d.info && (d.info.name || d.info.rdns)) || "unknown";
+    var seen = false;
+    for (var i = 0; i < eip6963.length; i++) { if (eip6963[i].name === name) seen = true; }
+    if (!seen) eip6963.push({ name: name, provider: d.provider });
+    if (!provider) provider = findProvider();
+    refreshDiag();
+  } catch (e) {}
+});
+function requestEIP6963(){
+  try { window.dispatchEvent(new Event("eip6963:requestProvider")); } catch (e) {}
+}
+if (window.ethereum && window.ethereum.addEventListener) {
+  try { window.ethereum.addEventListener("ethereum#initialized", function(){ rescanProvider(); refreshDiag(); }); } catch (e) {}
+}
+
+function diagText(){
+  var lines = [];
+  lines.push("Browser: " + (navigator.userAgent || "").slice(0, 80));
+  lines.push("window.ethereum: " + (typeof window.ethereum !== "undefined" ? "yes" : "no"));
+  if (window.ethereum) {
+    var flags = [];
+    if (window.ethereum.isZerion) flags.push("isZerion");
+    if (window.ethereum.isRabby) flags.push("isRabby");
+    if (window.ethereum.isBinance) flags.push("isBinance");
+    if (window.ethereum.isMetaMask) flags.push("isMetaMask");
+    if (window.ethereum.isTrust) flags.push("isTrust");
+    lines.push("ethereum flags: " + (flags.length ? flags.join(", ") : "none"));
+    lines.push("ethereum.providers: " + (window.ethereum.providers ? window.ethereum.providers.length : "n/a"));
+  }
+  lines.push("window.binancew3w.ethereum: " + (window.binancew3w && window.binancew3w.ethereum ? "yes" : "no"));
+  lines.push("window.BinanceChain: " + (typeof window.BinanceChain !== "undefined" ? "yes" : "no"));
+  lines.push("EIP-6963 providers: " + (eip6963.length ? eip6963.map(function(x){ return x.name; }).join(", ") : "none yet"));
+  lines.push("provider found by page: " + (provider ? "yes" : "no"));
+  lines.push("chain: " + (el("chain").textContent || "unknown"));
+  lines.push("address: " + (account || "not connected"));
+  return lines.join("\n");
+}
+function refreshDiag(){
+  rescanProvider();
+  el("diag").textContent = diagText();
+}
+function detectProvider(){
+  rescanProvider();
+  requestEIP6963();
+  refreshDiag();
+}
+window.addEventListener("load", function(){
+  detectProvider();
+  setTimeout(detectProvider, 500);
+  setTimeout(detectProvider, 1500);
+  setTimeout(detectProvider, 3000);
+  var n = 0;
+  var iv = setInterval(function(){ n++; refreshDiag(); if (n >= 5) clearInterval(iv); }, 2000);
+});
+el("refreshDiagBtn").addEventListener("click", function(){ requestEIP6963(); refreshDiag(); });
+el("copyDiagBtn").addEventListener("click", function(){
+  var t = diagText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ el("copyDiagBtn").textContent = "Copied \u2713"; setTimeout(function(){ el("copyDiagBtn").textContent = "Copy diagnostics"; }, 2000); });
+  } else { window.prompt("Copy diagnostics:", t); }
+});
+el("copySolBtn").addEventListener("click", function(){
+  var t = el("solSrc").textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ el("copySolBtn").textContent = "Copied \u2713"; setTimeout(function(){ el("copySolBtn").textContent = "Copy source"; }, 2000); });
+  }
+});
+
+function balanceOfCall(addr){
+  // balanceOf(address) selector 0x70a08231, padded address
+  var data = "0x70a08231" + "000000000000000000000000" + addr.slice(2).toLowerCase();
+  return provider.request({ method: "eth_call", params: [{ to: AGENT_ID, data: data }, "latest"] });
+}
+function refreshAccountInfo(){
+  if (!provider || !account) return;
+  provider.request({ method: "eth_chainId" }).then(function(cid){
+    el("chain").textContent = cid + (hexToInt(cid) === 56 ? " (BNB Smart Chain)" : " (NOT chain 56)");
+    var ok = hexToInt(cid) === 56;
+    el("deployBtn").disabled = !ok;
+    if (!ok) setStatus("Connected, but you are on chain " + hexToInt(cid) + ", not BNB Smart Chain (56). Tap Connect again and approve the switch, or switch networks in your wallet.", "err");
+  }).catch(function(){});
+  provider.request({ method: "eth_getBalance", params: [account, "latest"] }).then(function(bal){
+    try { var wei = BigInt(bal); var bnb = Number(wei) / 1e18; el("bal").textContent = bnb.toFixed(4) + " BNB"; } catch (e) { el("bal").textContent = bal; }
+  }).catch(function(){ el("bal").textContent = "unknown"; });
+  balanceOfCall(account).then(function(r){
+    var holds = false;
+    try { holds = BigInt(r) > 0n; } catch (e) {}
+    el("agent").textContent = holds ? "Yes — holds an Agent ID" : "No — this address holds no Agent ID";
+  }).catch(function(){ el("agent").textContent = "unknown"; });
+  refreshDiag();
+}
+
+el("connectBtn").addEventListener("click", function(){
+  rescanProvider();
+  requestEIP6963();
+  refreshDiag();
+  if (!provider) {
+    setStatus("No wallet provider found in this browser. Open this link inside your wallet app's own browser — Binance Web3 Discover (Wallets > Web3 > Discover), Zerion (Browser tab), Rabby (Browser), or Trust Wallet (Browser) — not in Safari and not by tapping the link in Muse. If you are already inside a wallet browser and still see this, tap 'Copy diagnostics' and send it to Muse.", "err");
+    return;
+  }
+  setStatus("Connecting… approve in your wallet if it asks.");
+  provider.request({ method: "eth_requestAccounts" }).then(function(accounts){
+    if (!accounts || !accounts.length) { setStatus("No account returned. Try again.", "err"); return; }
+    account = accounts[0];
+    el("addr").textContent = account;
+    return provider.request({ method: "eth_chainId" });
+  }).then(function(cid){
+    if (cid === undefined) return;
+    if (hexToInt(cid) !== 56) {
+      setStatus("Switching to BNB Smart Chain (56)… approve the switch in your wallet.");
+      return provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] }).catch(function(err){
+        if (err && err.code === 4902) {
+          return provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: CHAIN_ID_HEX, chainName: "BNB Smart Chain", nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 }, rpcUrls: ["https://bsc-dataseed.binance.org/"], blockExplorerUrls: ["https://bscscan.com"] }] });
+        }
+        throw err;
+      });
+    }
+  }).then(function(){
+    setStatus("Connected on BNB Smart Chain (56). You can deploy now.", "ok");
+    refreshAccountInfo();
+  }).catch(function(err){
+    setStatus("Connect failed: " + (err && err.message ? err.message : err), "err");
+  });
+});
+
+el("deployBtn").addEventListener("click", function(){
+  if (!provider || !account) { setStatus("Connect your wallet first.", "err"); return; }
+  el("deployBtn").disabled = true;
+  setStatus("Sending deploy transaction… confirm it in your wallet.");
+  provider.request({ method: "eth_sendTransaction", params: [{ from: account, data: DEPLOY_DATA, value: "0x0" }] }).then(function(txHash){
+    el("txhash").textContent = txHash;
+    setStatus("Sent. Waiting for confirmation…\nTx: " + txHash, "ok");
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      provider.request({ method: "eth_getTransactionReceipt", params: [txHash] }).then(function(rc){
+        if (rc && rc.contractAddress) {
+          clearInterval(iv);
+          el("deployed").textContent = rc.contractAddress;
+          el("result").innerHTML = '<p class="ok">Deployed! Contract address: <span class="addr">' + rc.contractAddress + '</span></p>'
+            + '<p><a style="color:#7db8ff" href="https://bscscan.com/address/' + rc.contractAddress + '" target="_blank" rel="noopener">View on BscScan</a></p>'
+            + '<p class="muted">Copy this address and send it to Muse — the board will be pointed at it.</p>';
+          setStatus("Confirmed. GateBoard V2 deployed at " + rc.contractAddress, "ok");
+          el("deployBtn").disabled = false;
+        } else if (tries > 60) {
+          clearInterval(iv);
+          setStatus("Still waiting after ~2 min. Check the tx on BscScan: " + txHash, "");
+          el("deployBtn").disabled = false;
+        }
+      }).catch(function(){});
+    }, 2000);
+  }).catch(function(err){
+    setStatus("Deploy failed: " + (err && err.message ? err.message : err), "err");
+    el("deployBtn").disabled = false;
+  });
+});
+</script>
+</body>
+</html>
