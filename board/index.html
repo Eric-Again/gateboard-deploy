@@ -330,25 +330,28 @@ main > :is(.hero, .section--hero) {
    480 tall, the window 415, the note 165, and the row's X-handle line ends at y=479 while the
    note's top sits at y=402 — the art needs 580 so the note (anchored to the art's bottom) starts
    ~32px below the row.) */
+/* the gate, the board and the footer stand on their content at EVERY width, not
+   just desktop. The kit gives tablet and phone sections height auto, but a phone
+   in landscape (short screen, ~844px wide) still showed the gate's brand
+   slipping below the board and the board's form over the next section — the
+   kit's height-auto rules did not reach these sections there, so they fell
+   back to the fixed 100svh and their content overflowed. These plain
+   selectors (no :is(), no media query) apply at every width. */
+main > section#gate { height: auto; }
+/* the board section is a live list plus a post form — more than one screen
+   of content, so a fixed height lays the form over the pinned how-it-works
+   section below, covering its heading and the "Make the prompt" button. */
+main > section#board { height: auto; }
+/* the footer is the same shape: its close (heading + wide button) plus
+   its links, disclaimers and legal row are more than one short screen
+   tall. The footer's own grid row for the close is minmax(0, 1fr), so
+   when the content does not fit the row shrinks and the wide yellow
+   button spills over the links below it. */
+footer.closing { height: auto; }
 @media (min-width: 1024px) {
   main > :is(.hero, .section--hero) { height: auto; }
   main > :is(.hero, .section--hero) > .wrap { grid-template-rows: minmax(0, 1fr); }
   .hero--collage .hero__art { min-height: 580px; }
-  main > section#gate { height: auto; }
-  /* the board section is a live list plus a post form — more than one screen
-     of content at desktop, where the kit keeps sections at a fixed 100svh
-     (tablet and phone already get height auto). A fixed height lays the
-     form over the pinned how-it-works section below, covering its heading
-     and the "Make the prompt" button, so the board stands on its content too. */
-  main > section#board { height: auto; }
-  /* the footer is the same shape: its close (heading + wide button) plus
-     its links, disclaimers and legal row are more than one short laptop
-     screen tall, and at desktop the kit keeps footer.closing at a fixed
-     100svh. The footer's own grid row for the close is minmax(0, 1fr), so
-     when the content does not fit the row shrinks and the wide yellow
-     button spills over the links below it. Let the footer stand on its
-     content too. (Tablet and phone already get height auto.) */
-  footer.closing { height: auto; }
 }
 :is(.hero, .section--hero) > .wrap > .hero-strip { grid-row: 2; max-height: 96px; }
 @media (max-width: 639px) { :is(.hero, .section--hero) > .wrap > .hero-strip { display: none; } }
