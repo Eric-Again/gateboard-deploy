@@ -324,11 +324,13 @@ main > :is(.hero, .section--hero) {
    deal intends) with the note card below the bounty row, so the note never covers the row's
    text. The gate section is a short panel, not a screen of content, so it stands on its own
    height too. (First try, min-height 660px on the hero, did not stretch the art — the wrap's
-   percentage heights fall back to content — it only added dead space at the hero's foot.) */
+   percentage heights fall back to content — it only added dead space at the hero's foot.
+   Second try's art rule lost to the kit's own later .hero__art rule, which resets min-height
+   to 0 at equal weight — so the art rule is scoped to the collage hero to outrank it.) */
 @media (min-width: 1024px) {
   main > :is(.hero, .section--hero) { height: auto; }
-  :is(.hero, .section--hero) > .wrap { grid-template-rows: minmax(0, 1fr); }
-  .hero__art { min-height: 480px; }
+  main > :is(.hero, .section--hero) > .wrap { grid-template-rows: minmax(0, 1fr); }
+  .hero--collage .hero__art { min-height: 480px; }
   main > section#gate { height: auto; }
 }
 :is(.hero, .section--hero) > .wrap > .hero-strip { grid-row: 2; max-height: 96px; }
