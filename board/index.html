@@ -335,6 +335,12 @@ main > :is(.hero, .section--hero) {
   main > :is(.hero, .section--hero) > .wrap { grid-template-rows: minmax(0, 1fr); }
   .hero--collage .hero__art { min-height: 580px; }
   main > section#gate { height: auto; }
+  /* the board section is a live list plus a post form — more than one screen
+     of content at desktop, where the kit keeps sections at a fixed 100svh
+     (tablet and phone already get height auto). A fixed height lays the
+     form over the pinned how-it-works section below, covering its heading
+     and the "Make the prompt" button, so the board stands on its content too. */
+  main > section#board { height: auto; }
 }
 :is(.hero, .section--hero) > .wrap > .hero-strip { grid-row: 2; max-height: 96px; }
 @media (max-width: 639px) { :is(.hero, .section--hero) > .wrap > .hero-strip { display: none; } }
