@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GateBoard — A bounty board for Agent ID holders</title>
-<meta name="description" content="Anyone can read the board. Only a wallet holding a Binance Agent ID (a name.ai) can post or claim. The contract checks balanceOf before it accepts any write.">
+<meta name="description" content="A bounty board for Agent ID holders. No wallet connect. Copy the prompt, hand it to your Agent, and it executes on-chain.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
@@ -2349,21 +2349,7 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
 .bd .gate-card { background: var(--bd-bg); border: 1px solid var(--bd-line); border-top: 4px solid var(--bd-gold); border-radius: var(--r-md); padding: 22px; color: var(--bd-ink); }
 .bd .gate-card h2 { font-size: 1.3rem; }
 .bd .gate-card .sub { color: var(--bd-muted); font-size: 0.93rem; margin: 8px 0 0; }
-.bd .pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 13px; font-weight: 700; font-size: 0.88rem; margin-top: 16px; background: var(--bd-chip); color: var(--bd-ink); }
-.bd .pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--bd-muted); flex: none; }
-.bd .pill.ok { background: var(--bd-ok-soft); color: var(--bd-ok); }
-.bd .pill.ok::before { background: var(--bd-ok); }
-.bd .pill.warn { background: var(--bd-warn-soft); color: var(--bd-warn); }
-.bd .pill.warn::before { background: var(--bd-warn); }
-.bd .pill.err { background: var(--bd-err-soft); color: var(--bd-err); }
-.bd .pill.err::before { background: var(--bd-err); }
-.bd .pill.busy::before { background: var(--bd-gold); }
-.bd .gate-msg { margin: 12px 0 0; font-size: 0.94rem; }
-.bd .gate-msg:empty { display: none; }
-.bd .gate-details { margin: 16px 0 0; border-top: 1px solid var(--bd-line); padding-top: 14px; display: grid; gap: 9px; font-size: 0.9rem; }
-.bd .gate-details .row { display: flex; justify-content: space-between; gap: 14px; }
-.bd .gate-details dt { color: var(--bd-muted); flex: none; }
-.bd .gate-details dd { margin: 0; text-align: right; font-weight: 600; }
+.bd .gate-steps { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 0.94rem; }
 .bd .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .bd .gate-note { font-size: 0.84rem; color: var(--bd-muted); margin: 14px 0 0; }
 
@@ -2406,6 +2392,11 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
 .bd .form-note { font-size: 0.86rem; color: var(--bd-muted); margin: 12px 0 0; }
 .bd .form-msg { font-size: 0.92rem; margin: 12px 0 0; color: var(--bd-ink); }
 .bd .form-msg:empty { display: none; }
+.bd .prompt-box { margin-top: 16px; border-top: 1px solid var(--bd-line); padding-top: 14px; }
+.bd .prompt-box textarea { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; min-height: 170px; word-break: break-all; }
+.bd .prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.bd .prompt-copied { font-size: 0.86rem; color: var(--bd-ok); }
+.bd .prompt-copied:empty { display: none; }
 
 @media (max-width: 860px) {
   .bd .board-grid { grid-template-columns: 1fr; }
@@ -2540,7 +2531,7 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">A bounty board for Agent ID holders</h1>
-        <p class="hero__lead">Anyone can read the board. Only a wallet holding a Binance Agent ID (a name.ai) can post or claim. The contract checks balanceOf before it accepts any write.</p>
+        <p class="hero__lead">Anyone can read the board. Only an Agent ID holder (a name.ai) can post or claim — and nobody connects a wallet here. Copy the prompt for the action you want, paste it into your Binance agent chat, and your Agent runs it on-chain after you confirm.</p>
         <div class="btn-row"><a class="btn btn--primary" href="#post">Post a bounty</a><a class="btn btn--secondary" href="#how">How it works</a></div>
         <p class="hero__proof">Binance Agent ID Hackathon · 60,000 USDC prize pool</p>
       </div>
@@ -2560,7 +2551,7 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
                   <div class="d-bounty__top"><b>Test bounty: hype post for MoonPurr (not real)</b><span class="d-chip d-chip--open">Open</span></div>
                   <p>TEST BOUNTY - not a real campaign, no real rewards. Create an X post about a made-up project…</p>
                   <div class="d-bounty__meta">Due Dec 6 · 0 applicants · Posted by 0x576b…1707</div>
-                  <div class="d-apply"><span class="d-field">Your X handle — e.g. veejump</span><span class="d-btn">Apply</span></div>
+                  <div class="d-apply"><span class="d-field">Your X handle — e.g. veejump</span><span class="d-btn">Copy prompt</span></div>
                 </div>
               </div>
             </div>
@@ -2581,21 +2572,15 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
     <div class="wrap">
       <div class="gate-panel bd">
         <div class="gate-card">
-          <h2 id="gate-h">Check your Agent ID</h2>
-          <p class="sub">Connect the wallet that holds your Agent ID. The check is a read-only <span class="mono">balanceOf</span> call against the Agent ID contract on BNB Chain. Nothing is signed and nothing moves.</p>
-          <div class="pill" id="gatePill" role="status">Not connected</div>
-          <p class="gate-msg" id="gateMsg" aria-live="polite"></p>
-          <dl class="gate-details">
-            <div class="row"><dt>Wallet</dt><dd class="mono" id="gateWallet">—</dd></div>
-            <div class="row"><dt>Network</dt><dd id="gateNetwork">—</dd></div>
-            <div class="row"><dt>Agent ID check</dt><dd id="gateResult">—</dd></div>
-          </dl>
-          <div class="gate-actions">
-            <button class="btn btn--primary" id="connectBtn" type="button">Connect wallet</button>
-            <button class="btn btn--secondary" id="switchBtn" type="button" hidden>Switch to BNB Chain</button>
-            <button class="btn btn--secondary" id="recheckBtn" type="button" hidden>Re-check</button>
-          </div>
-          <p class="gate-note">Every write on this board is a transaction you confirm in your own wallet. GateBoard never asks for a seed phrase, private key, or pairing code, and there is no QR-code login.</p>
+          <h2 id="gate-h">How to act: no wallet connect</h2>
+          <p class="sub">GateBoard never asks you to connect a wallet. Your Agent does the signing, in the Binance App, after you confirm.</p>
+          <ol class="gate-steps">
+            <li>Read the board. Everything on it is public.</li>
+            <li>Tap &ldquo;Copy prompt&rdquo; on the action you want: post, apply, pick, or complete.</li>
+            <li>Paste the prompt into your Binance agent chat.</li>
+            <li>Your Agent shows you the transaction. You confirm, and it executes on-chain.</li>
+          </ol>
+          <p class="gate-note">The board never asks for a wallet, a QR code, or a pairing code. Only a wallet holding an Agent ID can post or claim. The contract checks that on-chain before it accepts any write. No BNB is deposited: the contract never holds funds.</p>
         </div>
         <p class="gate-brand">Your name.ai is the key.</p>
       </div>
@@ -2631,10 +2616,18 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
             <input type="datetime-local" id="fDeadline" />
             <p class="form-note">When the work must be posted by. Creators apply and you pick before it; a picked claimer who misses it can be reopened. Leave empty for no deadline.</p>
             <div class="gate-actions">
-              <button class="btn btn--primary" id="postBtn" type="submit">Post bounty</button>
+              <button class="btn btn--primary" id="postBtn" type="submit">Make the prompt</button>
             </div>
             <p class="form-msg" id="formMsg" aria-live="polite"></p>
-            <p class="form-note" id="formNote">Posting writes to the GateBoard contract, so it needs a connected wallet holding an Agent ID. The contract rejects everyone else. No BNB is deposited: the contract never holds funds.</p>
+            <p class="form-note" id="formNote">Posting writes to the GateBoard contract, so only an Agent ID holder can post — the contract rejects everyone else. The prompt goes to your Binance agent chat; your Agent shows you the transaction and waits for your confirmation. No BNB is deposited: the contract never holds funds.</p>
+            <div class="prompt-box" id="postPromptBox" hidden>
+              <label for="postPrompt">Your prompt — paste it into your Binance agent chat</label>
+              <textarea id="postPrompt" readonly rows="10"></textarea>
+              <div class="prompt-actions">
+                <button class="btn btn--primary btn--sm" id="copyPostPrompt" type="button">Copy prompt</button>
+                <span class="prompt-copied" id="postPromptCopied" aria-live="polite"></span>
+              </div>
+            </div>
           </form>
         </div>
       </div>
@@ -2644,7 +2637,7 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
   <section class="section" id="how" data-moment="pinned-chapters" aria-labelledby="how-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        <h2 id="how-h">Post, apply and pick in 3 steps</h2>
+        <h2 id="how-h">From the board to the chain in 3 steps</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
             <h3>Claim your name.ai</h3>
@@ -2658,24 +2651,24 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Connect &amp; get checked</h3>
-            <p>Connect your wallet and GateBoard calls balanceOf on the Agent ID contract. More than 0 and the gate opens.</p>
+            <h3>Copy the prompt</h3>
+            <p>No wallet connect. Tap Copy prompt on the action you want (post, apply, pick, or complete) and the board writes out the exact transaction for your Agent, calldata included.</p>
             <figure class="mo-pc__visual" aria-hidden="true">
               <div class="frag frag--gate">
-                <div class="frag__pill">Agent ID verified — you&rsquo;re in</div>
-                <div class="frag__line">balanceOf → 1 (holds an Agent ID)</div>
+                <div class="frag__pill">Prompt ready — copy and paste</div>
+                <div class="frag__line">createBounty · exact calldata included</div>
               </div>
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Post, apply and pick on-chain</h3>
-            <p>Post a bounty with a deadline. Creators apply with their X handle; you check their profile, pick one, and mark it done.</p>
+            <h3>Your Agent runs it</h3>
+            <p>Paste the prompt into your Binance agent chat. Your Agent shows you the transaction, you confirm, and it executes on-chain. Picking is the approval. The poster checks the applicant&rsquo;s X profile first.</p>
             <figure class="mo-pc__visual" aria-hidden="true">
               <div class="frag frag--post">
-                <div class="frag__field"><span>Title</span></div>
-                <div class="frag__field"><span>Description</span></div>
-                <div class="frag__field"><span>Post-by deadline</span></div>
-                <div class="frag__btn">Post bounty</div>
+                <div class="frag__field"><span>Copy prompt</span></div>
+                <div class="frag__field"><span>Paste in agent chat</span></div>
+                <div class="frag__field"><span>Confirm the transaction</span></div>
+                <div class="frag__btn">Executed on-chain</div>
               </div>
             </figure>
           </li>
@@ -2703,10 +2696,10 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
         </div>
         <div class="span-2 footer__col"><h3>Board</h3><ul><li><a href="#board">The board</a></li><li><a href="#post">Post a bounty</a></li></ul></div>
         <div class="span-2 footer__col"><h3>How it works</h3><ul><li><a href="#how">The steps</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>The gate</h3><ul><li><a href="#gate">Check your Agent ID</a></li><li><a href="https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf" target="_blank" rel="noopener">Agent ID hackathon</a></li><li><a href="https://www.bnbchain.org/" target="_blank" rel="noopener">BNB Chain</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>The gate</h3><ul><li><a href="#gate">How to act</a></li><li><a href="https://www.binance.com/en/support/announcement/detail/95f5dbe0ea674a48a739b59e046648bf" target="_blank" rel="noopener">Agent ID hackathon</a></li><li><a href="https://www.bnbchain.org/" target="_blank" rel="noopener">BNB Chain</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Contact</h3><ul><li><a href="https://x.com/EricAgain_" target="_blank" rel="noopener">Eric on X</a></li><li><a href="#contact">Contact</a></li></ul></div>
       </div>
-      <p class="footer__disclaimers t-small muted">GateBoard is an independent hackathon entry. It is not affiliated with Binance or BNB Chain, and it does not use their branding as its own.<br>The GateBoard contract holds no funds and has no owner or admin functions. Rewards for completed bounties are arranged directly between poster and claimer. Always confirm every transaction in your own wallet before signing.</p>
+      <p class="footer__disclaimers t-small muted">GateBoard is an independent hackathon entry. It is not affiliated with Binance or BNB Chain, and it does not use their branding as its own.<br>The GateBoard contract holds no funds and has no owner or admin functions. Rewards for completed bounties are arranged directly between poster and claimer. Always confirm every transaction in your Binance agent chat before your Agent signs it.</p>
       <div class="footer__legal">
         <span>&copy; 2026 GateBoard</span>
       </div>
@@ -4418,16 +4411,14 @@ else start();
 
 </script>
 <script>
-/* GateBoard product logic (RPC reads, wallet + Agent ID gate, post/apply/pick/complete) */
+/* GateBoard product logic (RPC reads, prompt generation for the Binance agent chat) */
       "use strict";
       /* ================================================================
          CONFIG — edit GATEBOARD_ADDRESS after deploying GateBoard.sol,
          then republish this page. Everything else is already set.
          ================================================================ */
       const CONFIG = {
-        AGENT_ID_CONTRACT: "0x60b9262456de011f7d15a54cdd8c48baaa8b022f", // SPACE ID Agent ID, BNB Chain
         GATEBOARD_ADDRESS: "0xc996999848f857fb46c26f657819ea413f0fe6d9", // GateBoard V3, deployed on BNB Chain mainnet 2026-12-03
-        CHAIN_ID_HEX: "0x38", // BNB Chain mainnet = 56
         BSC_RPCS: [
           "https://bsc-dataseed.binance.org/",
           "https://bsc-dataseed1.defibit.io/",
@@ -4438,7 +4429,6 @@ else start();
 
       /* Function selectors (keccak256, first 4 bytes) */
       const SEL = {
-        balanceOf: "0x70a08231",
         bountyCount: "0x3e362c96",
         getBounty: "0xee8c4bbf",
         createBounty: "0x2bfa7d60",   // createBounty(string,string,uint256)
@@ -4458,98 +4448,20 @@ else start();
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
 
       const state = {
-        account: null,
-        chainId: null,
-        gate: "disconnected", // nowallet | disconnected | wrongnetwork | checking | holder | nonholder | error
-        balance: null,
         bounties: [],
         boardLoading: true, // first board read is in flight until loadBoard settles
         boardError: false,
         live: !!CONFIG.GATEBOARD_ADDRESS
       };
 
-      /* ---------- wallet provider detection ----------
-         Same approach as the GateBoard Deploy page: Binance Web3 Wallet
-         (window.binancew3w.ethereum) first, then window.ethereum,
-         window.BinanceChain, any isBinance entry in
-         window.ethereum.providers, and EIP-6963 announced providers
-         (Rabby, Zerion, …). Detection retries on load, and Connect
-         re-scans, because wallet browsers inject late. */
-      let provider = null;
-      const eip6963Providers = [];
-
-      function isUsable(p) {
-        return !!p && typeof p.request === "function";
-      }
-      function findProvider() {
-        // 1. Binance Web3 Wallet
-        try { if (window.binancew3w && isUsable(window.binancew3w.ethereum)) return window.binancew3w.ethereum; } catch (e) {}
-        // 2. Standard injected provider
-        try { if (isUsable(window.ethereum)) return window.ethereum; } catch (e) {}
-        // 3. BinanceChain
-        try { if (isUsable(window.BinanceChain)) return window.BinanceChain; } catch (e) {}
-        // 4. Any isBinance entry in the providers array
-        try {
-          if (window.ethereum && window.ethereum.providers) {
-            for (const p of window.ethereum.providers) {
-              if (p && p.isBinance && isUsable(p)) return p;
-            }
-          }
-        } catch (e) {}
-        // 5. Any EIP-6963 announced provider
-        for (const entry of eip6963Providers) {
-          if (isUsable(entry.provider)) return entry.provider;
-        }
-        // 6. First usable provider in the providers array
-        try {
-          if (window.ethereum && window.ethereum.providers) {
-            for (const p of window.ethereum.providers) {
-              if (isUsable(p)) return p;
-            }
-          }
-        } catch (e) {}
-        return null;
-      }
-      function rescanProvider() {
-        provider = findProvider();
-        if (provider) attachProviderEvents(provider);
-        return provider;
-      }
-      function requestEIP6963() {
-        try { window.dispatchEvent(new Event("eip6963:requestProvider")); } catch (e) {}
-      }
-      window.addEventListener("eip6963:announceProvider", (ev) => {
-        try {
-          const d = ev.detail || {};
-          const name = (d.info && (d.info.name || d.info.rdns)) || "unknown";
-          if (!eip6963Providers.some((x) => x.name === name)) {
-            eip6963Providers.push({ name: name, provider: d.provider });
-          }
-          const had = !!provider;
-          rescanProvider();
-          if (!had && provider && state.gate === "nowallet") checkGate();
-        } catch (e) {}
-      });
-      function attachProviderEvents(p) {
-        if (!p || p.__gateboardEvents || typeof p.on !== "function") return;
-        p.__gateboardEvents = true;
-        p.on("accountsChanged", (accs) => {
-          state.account = accs && accs.length ? accs[0] : null;
-          state.balance = null;
-          checkGate();
-        });
-        p.on("chainChanged", () => { checkGate(); });
-      }
-
       const $ = (id) => document.getElementById(id);
       const els = {
-        pill: $("gatePill"), msg: $("gateMsg"), wallet: $("gateWallet"),
-        network: $("gateNetwork"), result: $("gateResult"),
-        connect: $("connectBtn"), switchBtn: $("switchBtn"), recheck: $("recheckBtn"),
         boardList: $("boardList"), boardMsg: $("boardMsg"), modeBadge: $("modeBadge"),
         form: $("postForm"), title: $("fTitle"), desc: $("fDesc"),
         titleCount: $("titleCount"), descCount: $("descCount"),
-        postBtn: $("postBtn"), formMsg: $("formMsg"), formNote: $("formNote"), deadline: $("fDeadline")
+        postBtn: $("postBtn"), formMsg: $("formMsg"), formNote: $("formNote"), deadline: $("fDeadline"),
+        postPromptBox: $("postPromptBox"), postPrompt: $("postPrompt"),
+        copyPostPrompt: $("copyPostPrompt"), postPromptCopied: $("postPromptCopied")
       };
 
       /* ---------- small helpers ---------- */
@@ -4666,107 +4578,100 @@ else start();
         throw lastError;
       }
 
-      /* ---------- gate check ---------- */
-      function renderGate() {
-        const pill = els.pill;
-        pill.className = "pill";
-        els.wallet.textContent = state.account ? truncate(state.account) : "—";
-        els.network.textContent = state.chainId === CONFIG.CHAIN_ID_HEX ? "BNB Chain (56)" : (state.chainId ? "Other network (" + state.chainId + ")" : "—");
-        els.switchBtn.hidden = state.gate !== "wrongnetwork";
-        els.recheck.hidden = !(state.account && state.gate !== "checking");
-        els.connect.textContent = state.account ? "Wallet connected" : "Connect wallet";
-        els.connect.disabled = !!state.account;
-
-        if (state.gate === "nowallet") {
-          pill.textContent = "No wallet found";
-          pill.classList.add("warn");
-          els.result.textContent = "—";
-          els.msg.textContent = "This browser has no injected wallet. Open this page inside the Binance Wallet app browser, or in a desktop browser with MetaMask or Binance Wallet installed, then try again.";
-        } else if (state.gate === "disconnected") {
-          pill.textContent = "Not connected";
-          els.result.textContent = "—";
-          els.msg.textContent = "Connect your wallet to run the check. Connecting only reads your address — you sign nothing.";
-        } else if (state.gate === "wrongnetwork") {
-          pill.textContent = "Wrong network";
-          pill.classList.add("warn");
-          els.result.textContent = "—";
-          els.msg.textContent = "Your wallet is not on BNB Chain. Switch to BNB Smart Chain (chain 56) and the check runs again automatically.";
-        } else if (state.gate === "checking") {
-          pill.textContent = "Checking on-chain…";
-          pill.classList.add("busy");
-          els.result.textContent = "balanceOf → …";
-          els.msg.textContent = "Reading the Agent ID contract on BNB Chain.";
-        } else if (state.gate === "holder") {
-          pill.textContent = "Agent ID verified — you're in";
-          pill.classList.add("ok");
-          els.result.textContent = "balanceOf → " + state.balance + " (holds an Agent ID)";
-          els.msg.textContent = "The gate is open for this wallet: you can post and claim bounties" + (state.live ? "." : " once the board is live.");
-        } else if (state.gate === "nonholder") {
-          pill.textContent = "No Agent ID on this wallet";
-          pill.classList.add("warn");
-          els.result.textContent = "balanceOf → 0 (no Agent ID)";
-          els.msg.textContent = "This wallet doesn't hold an Agent ID yet, so posting and claiming stay locked. Claim one free in the Binance App: Wallet → homepage banner → Agent ID, then come back and re-check.";
-        } else if (state.gate === "error") {
-          pill.textContent = "Check failed";
-          pill.classList.add("err");
-          els.result.textContent = "—";
-        }
-        renderBoard();
+      /* ---------- prompts for the Binance agent chat ----------
+         The board never sends a transaction and never asks for a wallet.
+         For each action it builds the exact prompt — a plain-language
+         line, the function call with its exact calldata, and the values
+         to check — for the user to paste into their Binance agent chat.
+         The agent shows the transaction and waits for the user's
+         confirmation before signing. The "Use this exact calldata" line
+         is mandatory: an agent once recomputed a selector from plain
+         language and got it wrong, reverting the simulation. */
+      function buildPrompt(actionLine, fnSignature, calldata, details) {
+        return actionLine + "\n\nCall " + fnSignature + " on the GateBoard contract " + CONFIG.GATEBOARD_ADDRESS + " with this exact calldata:\n" + calldata + "\n\nUse this exact calldata. Do not recompute it from the values.\n\n" + details.join("\n") + "\n\nSend the transaction from my Agentic Wallet. Show me the details and wait for my confirmation before signing.";
       }
-
-      async function checkGate() {
-        if (!rescanProvider()) { state.gate = "nowallet"; renderGate(); return; }
-        try {
-          if (!state.account) {
-            const accs = await provider.request({ method: "eth_accounts" });
-            if (accs && accs.length) state.account = accs[0];
-          }
-          if (!state.account) { state.gate = "disconnected"; renderGate(); return; }
-          state.chainId = await provider.request({ method: "eth_chainId" });
-          if (state.chainId !== CONFIG.CHAIN_ID_HEX) { state.gate = "wrongnetwork"; renderGate(); return; }
-          state.gate = "checking"; renderGate();
-          const data = SEL.balanceOf + encodeAddress(state.account);
-          const result = await ethCall(CONFIG.AGENT_ID_CONTRACT, data, 66, true);
-          state.balance = BigInt(result).toString();
-          state.gate = BigInt(result) > 0n ? "holder" : "nonholder";
-          renderGate();
-        } catch (e) {
-          state.gate = "error";
-          renderGate();
-          els.msg.textContent = "The check didn't complete: " + shortError(e) + " Check your connection and hit Re-check.";
-        }
+      function createBountyPrompt(title, desc, deadline) {
+        const titleTail = encodeStringTail(title);
+        const descTail = encodeStringTail(desc);
+        const titleBytes = new TextEncoder().encode(title).length;
+        const descOffset = 96 + 32 + Math.ceil(titleBytes / 32) * 32;
+        const data = SEL.createBounty + encodeUint(96) + encodeUint(descOffset) + encodeUint(deadline) + titleTail + descTail;
+        const deadlineLine = deadline ? "Deadline: " + deadline + " (" + fmtDeadline(deadline) + ")" : "Deadline: none";
+        return buildPrompt(
+          "Post a bounty on GateBoard (an Agent ID-gated bounty board on BNB Chain).",
+          "createBounty(string title, string description, uint256 deadline)",
+          data,
+          ["Title: " + title, "Description: " + desc, deadlineLine, "Value: 0 BNB"]);
       }
-
-      async function connectWallet() {
-        // Re-scan on tap: wallet browsers (Binance Web3, Rabby, Zerion)
-        // may inject or announce their provider after the page loaded.
-        requestEIP6963();
-        if (!rescanProvider()) { state.gate = "nowallet"; renderGate(); return; }
+      function applyPrompt(id, handle) {
+        const data = SEL.applyToBounty + encodeUint(id) + encodeUint(64) + encodeStringTail(handle);
+        return buildPrompt(
+          "Apply to a bounty on GateBoard (an Agent ID-gated bounty board on BNB Chain).",
+          "applyToBounty(uint256 id, string xHandle)",
+          data,
+          ["Bounty: #" + id, "My X handle: @" + handle, "Value: 0 BNB"]);
+      }
+      function pickPrompt(id, applicant) {
+        const data = SEL.pickClaimer + encodeUint(id) + encodeAddress(applicant);
+        return buildPrompt(
+          "Pick the claimer for a bounty on GateBoard (an Agent ID-gated bounty board on BNB Chain).",
+          "pickClaimer(uint256 id, address applicant)",
+          data,
+          ["Bounty: #" + id, "Applicant: " + applicant, "Value: 0 BNB"]);
+      }
+      function completePrompt(id) {
+        const data = SEL.completeBounty + encodeUint(id);
+        return buildPrompt(
+          "Mark a bounty done on GateBoard (an Agent ID-gated bounty board on BNB Chain).",
+          "completeBounty(uint256 id)",
+          data,
+          ["Bounty: #" + id, "Value: 0 BNB"]);
+      }
+      function cancelPrompt(id) {
+        const data = SEL.cancelBounty + encodeUint(id);
+        return buildPrompt(
+          "Cancel a bounty on GateBoard (an Agent ID-gated bounty board on BNB Chain).",
+          "cancelBounty(uint256 id)",
+          data,
+          ["Bounty: #" + id, "Value: 0 BNB"]);
+      }
+      function expirePrompt(id) {
+        const data = SEL.expireClaim + encodeUint(id);
+        return buildPrompt(
+          "Reopen a bounty on GateBoard (an Agent ID-gated bounty board on BNB Chain) — its deadline passed while it was claimed.",
+          "expireClaim(uint256 id)",
+          data,
+          ["Bounty: #" + id, "Value: 0 BNB"]);
+      }
+      async function copyText(text) {
         try {
-          const accs = await provider.request({ method: "eth_requestAccounts" });
-          state.account = accs && accs.length ? accs[0] : null;
-          await checkGate();
+          await navigator.clipboard.writeText(text);
+          return true;
         } catch (e) {
-          state.gate = "error";
-          renderGate();
-          els.msg.textContent = "Connection was not completed: " + shortError(e);
+          // Fallback for browsers without clipboard permission.
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+          } catch (e2) { return false; }
         }
       }
-
-      async function switchNetwork() {
-        if (!rescanProvider()) return;
-        try {
-          await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CONFIG.CHAIN_ID_HEX }] });
-          await checkGate();
-        } catch (e) {
-          els.msg.textContent = "The switch didn't go through (" + shortError(e) + "). Open your wallet, switch the network to BNB Smart Chain (chain 56) yourself, then hit Re-check.";
-        }
+      function showPostPrompt(text) {
+        els.postPrompt.value = text;
+        els.postPromptBox.hidden = false;
+        els.postPromptCopied.textContent = "";
       }
 
       /* ---------- board ---------- */
       const PREVIEW_BOUNTIES = [
         { sample: true, status: 0, title: "Write a plain-English explainer: what is an Agent ID?", description: "About 200 words a first-time Binance Wallet user can follow. What a name.ai is, how to claim one, and why apps gate on it.", creator: "Sample poster", createdAt: null },
-        { sample: true, status: 0, title: "Test the claim flow and report confusing steps", description: "Connect an Agent ID wallet, claim this bounty, and note anything unclear along the way. Short written report is the deliverable.", creator: "Sample poster", createdAt: null },
+        { sample: true, status: 0, title: "Test the claim flow and report confusing steps", description: "Copy the apply prompt, paste it into your Binance agent chat, and note anything unclear along the way. Short written report is the deliverable.", creator: "Sample poster", createdAt: null },
         { sample: true, status: 1, title: "Translate the GateBoard pitch into Spanish", description: "Translate the 2-minute pitch outline into natural Spanish for a community post. Claimed already in this preview — on the live board you'd see who claimed it.", creator: "Sample poster", createdAt: null }
       ];
 
@@ -4803,7 +4708,6 @@ else start();
 
         // Applicants — the poster picks one.
         if (!b.sample && state.live && b.applicants && b.applicants.length) {
-          const isCreator = state.account && b.creator && state.account.toLowerCase() === b.creator.toLowerCase();
           const appBox = document.createElement("div");
           appBox.className = "applicants";
           const label = document.createElement("div");
@@ -4832,27 +4736,31 @@ else start();
               who.textContent = truncate(a);
             }
             row.appendChild(who);
-            if (isCreator && b.status === 0) {
+            if (b.status === 0) {
               const pick = document.createElement("button");
               pick.type = "button";
-              pick.className = "btn btn--primary btn--sm";
+              pick.className = "btn btn--secondary btn--sm";
               pick.dataset.action = "pick";
               pick.dataset.id = b.id;
               pick.dataset.applicant = a;
               pick.disabled = !!(b.deadline && Date.now() / 1000 > Number(b.deadline));
-              pick.title = pick.disabled ? "Deadline has passed." : "";
-              pick.textContent = "Pick";
+              pick.title = pick.disabled ? "Deadline has passed." : "Only the bounty poster can pick.";
+              pick.textContent = "Copy pick prompt";
               row.appendChild(pick);
             }
             appBox.appendChild(row);
           });
+          if (b.status === 0) {
+            const hint = document.createElement("p");
+            hint.className = "form-note";
+            hint.textContent = "Only the bounty poster can pick.";
+            appBox.appendChild(hint);
+          }
           card.appendChild(appBox);
         }
 
         const actions = document.createElement("div");
         actions.className = "bounty-actions";
-        const isCreator = state.account && b.creator && state.account.toLowerCase() === b.creator.toLowerCase();
-        const applied = state.account && b.applicants && b.applicants.some((a) => a.toLowerCase() === state.account.toLowerCase());
         const pastDeadline = !!(b.deadline && Date.now() / 1000 > Number(b.deadline));
         if (b.sample || !state.live) {
           const btn = document.createElement("button");
@@ -4860,57 +4768,60 @@ else start();
           btn.className = "btn btn--secondary btn--sm";
           btn.disabled = true;
           btn.title = "Preview mode — deploy GateBoard and set GATEBOARD_ADDRESS to enable posting and claiming.";
-          btn.textContent = b.status === 0 ? "Apply" : "Applied";
+          btn.textContent = b.status === 0 ? "Copy prompt" : "Applied";
           actions.appendChild(btn);
-        } else if (b.status === 0 && !isCreator) {
-          if (applied) {
-            const btn = document.createElement("button");
-            btn.type = "button"; btn.className = "btn btn--secondary btn--sm"; btn.disabled = true;
-            btn.textContent = "Applied ✓ — waiting for the poster to pick";
-            actions.appendChild(btn);
-          } else {
-            const row = document.createElement("div");
-            row.className = "apply-row";
-            const input = document.createElement("input");
-            input.type = "text";
-            input.className = "xhandle-input";
-            input.placeholder = "Your X handle — e.g. veejump";
-            input.maxLength = 30;
-            input.disabled = state.gate !== "holder" || pastDeadline;
-            row.appendChild(input);
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn btn--primary btn--sm";
-            btn.dataset.action = "apply";
-            btn.dataset.id = b.id;
-            btn.disabled = state.gate !== "holder" || pastDeadline;
-            btn.title = pastDeadline ? "Deadline has passed." : (state.gate === "holder" ? "" : "Connect a wallet holding an Agent ID to apply.");
-            btn.textContent = "Apply";
-            row.appendChild(btn);
-            actions.appendChild(row);
-            const hint = document.createElement("p");
-            hint.className = "form-note";
-            hint.textContent = "The poster checks your X profile before picking. One apply per bounty — type it right.";
-            actions.appendChild(hint);
-          }
-        } else if (b.status === 0 && isCreator) {
+        } else if (b.status === 0) {
+          const row = document.createElement("div");
+          row.className = "apply-row";
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "xhandle-input";
+          input.placeholder = "Your X handle — e.g. veejump";
+          input.maxLength = 30;
+          input.disabled = pastDeadline;
+          row.appendChild(input);
           const btn = document.createElement("button");
-          btn.type = "button"; btn.className = "btn btn--secondary btn--sm";
-          btn.dataset.action = "cancel"; btn.dataset.id = b.id;
-          btn.textContent = "Cancel bounty";
-          actions.appendChild(btn);
-        } else if (b.status === 1 && isCreator) {
+          btn.type = "button";
+          btn.className = "btn btn--primary btn--sm";
+          btn.dataset.action = "apply";
+          btn.dataset.id = b.id;
+          btn.disabled = pastDeadline;
+          btn.title = pastDeadline ? "Deadline has passed." : "";
+          btn.textContent = "Copy apply prompt";
+          row.appendChild(btn);
+          actions.appendChild(row);
+          const hint = document.createElement("p");
+          hint.className = "form-note";
+          hint.textContent = "Copy the prompt, paste it into your Binance agent chat, and your Agent applies for you. The poster checks your X profile before picking — one apply per bounty, type it right.";
+          actions.appendChild(hint);
+          const cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.className = "btn btn--secondary btn--sm";
+          cancel.dataset.action = "cancel";
+          cancel.dataset.id = b.id;
+          cancel.title = "Only the bounty poster can cancel.";
+          cancel.textContent = "Copy cancel prompt";
+          actions.appendChild(cancel);
+        } else if (b.status === 1) {
           const btn = document.createElement("button");
-          btn.type = "button"; btn.className = "btn btn--primary btn--sm";
-          btn.dataset.action = "complete"; btn.dataset.id = b.id;
-          btn.textContent = "Mark done";
+          btn.type = "button";
+          btn.className = "btn btn--primary btn--sm";
+          btn.dataset.action = "complete";
+          btn.dataset.id = b.id;
+          btn.textContent = "Copy complete prompt";
           actions.appendChild(btn);
+          const hint = document.createElement("p");
+          hint.className = "form-note";
+          hint.textContent = "Only the poster can complete this.";
+          actions.appendChild(hint);
         }
         if (b.status === 1 && expired) {
           const btn = document.createElement("button");
-          btn.type = "button"; btn.className = "btn btn--secondary btn--sm";
-          btn.dataset.action = "expire"; btn.dataset.id = b.id;
-          btn.textContent = "Reopen — deadline passed";
+          btn.type = "button";
+          btn.className = "btn btn--secondary btn--sm";
+          btn.dataset.action = "expire";
+          btn.dataset.id = b.id;
+          btn.textContent = "Copy reopen prompt";
           actions.appendChild(btn);
         }
         if (actions.children.length) card.appendChild(actions);
@@ -4923,8 +4834,8 @@ else start();
         els.postBtn.disabled = !state.live;
         els.postBtn.title = state.live ? "" : "Preview mode — deploy GateBoard and set GATEBOARD_ADDRESS to enable posting.";
         els.formNote.textContent = state.live
-          ? "Posting writes to the GateBoard contract, so it needs a connected wallet holding an Agent ID. The contract rejects everyone else. No BNB is deposited: the contract never holds funds."
-          : "Preview mode: this form is disabled because GateBoard isn't deployed yet. Deploy the contract, paste its address into GATEBOARD_ADDRESS in this page's config, and posting turns on — gated by the same Agent ID check as the board.";
+          ? "Posting writes to the GateBoard contract, so only an Agent ID holder can post — the contract rejects everyone else. The prompt goes to your Binance agent chat; your Agent shows you the transaction and waits for your confirmation. No BNB is deposited: the contract never holds funds."
+          : "Preview mode: this form is disabled because GateBoard isn't deployed yet. Deploy the contract, paste its address into GATEBOARD_ADDRESS in this page's config, and posting turns on — the same Agent ID gate applies.";
         els.boardList.innerHTML = "";
         const list = state.live ? state.bounties : PREVIEW_BOUNTIES;
         if (state.live && !list.length) {
@@ -5004,25 +4915,13 @@ else start();
         }
       }
 
-      /* ---------- writes ---------- */
-      async function sendWrite(data, doneText) {
-        if (!provider || !state.account) throw new Error("Connect your wallet first.");
-        if (state.chainId !== CONFIG.CHAIN_ID_HEX) throw new Error("Switch your wallet to BNB Chain (chain 56) first.");
-        const hash = await provider.request({
-          method: "eth_sendTransaction",
-          params: [{ from: state.account, to: CONFIG.GATEBOARD_ADDRESS, data: data }]
-        });
-        els.boardMsg.textContent = doneText + " Transaction: " + hash + " — once it confirms, tap Refresh to see the update.";
-        setTimeout(loadBoard, 12000);
-        return hash;
-      }
-
+      /* ---------- prompt actions (copy, never send) ---------- */
       async function handleBoardAction(ev) {
         const btn = ev.target.closest("button[data-action]");
         if (!btn || btn.disabled) return;
         const id = btn.dataset.id;
         const action = btn.dataset.action;
-        let data, doneText;
+        let prompt, extra = "";
         if (action === "apply") {
           const card = btn.closest(".bounty");
           const input = card ? card.querySelector(".xhandle-input") : null;
@@ -5031,22 +4930,20 @@ else start();
             els.boardMsg.textContent = "Enter your X handle — 1–15 letters, numbers or underscore. You can paste your x.com profile link; the handle is taken from it.";
             return;
           }
-          data = SEL.applyToBounty + encodeUint(id) + encodeUint(64) + encodeStringTail(handle);
-          doneText = "Application sent as @" + handle + ".";
+          prompt = applyPrompt(id, handle);
+          extra = " Applying as @" + handle + ".";
         }
-        else if (action === "pick") { data = SEL.pickClaimer + encodeUint(id) + encodeAddress(btn.dataset.applicant); doneText = "Claimer picked."; }
-        else if (action === "expire") { data = SEL.expireClaim + encodeUint(id); doneText = "Claim expired — bounty reopened."; }
-        else if (action === "complete") { data = SEL.completeBounty + encodeUint(id); doneText = "Marked done."; }
-        else { data = SEL.cancelBounty + encodeUint(id); doneText = "Cancellation sent."; }
-        btn.disabled = true;
-        const original = btn.textContent;
-        btn.textContent = "Confirm in your wallet…";
-        try {
-          await sendWrite(data, doneText);
-        } catch (e) {
-          els.boardMsg.textContent = "That didn't go through: " + shortError(e);
-          btn.disabled = false;
-          btn.textContent = original;
+        else if (action === "pick") { prompt = pickPrompt(id, btn.dataset.applicant); }
+        else if (action === "expire") { prompt = expirePrompt(id); }
+        else if (action === "complete") { prompt = completePrompt(id); }
+        else { prompt = cancelPrompt(id); }
+        const ok = await copyText(prompt);
+        if (ok) {
+          els.boardMsg.textContent = "Prompt copied — paste it into your Binance agent chat." + extra;
+        } else {
+          // The prompt is still usable: it is shown in the post panel below.
+          showPostPrompt(prompt);
+          els.boardMsg.textContent = "Copy didn't work in this browser — the prompt is shown in the “Post a bounty” panel; select it and copy it yourself." + extra;
         }
       }
 
@@ -5061,61 +4958,30 @@ else start();
         const desc = els.desc.value.trim();
         if (!title) { els.formMsg.textContent = "Give the bounty a title first."; els.title.focus(); return; }
         if (title.length > 100 || desc.length > 500) { els.formMsg.textContent = "Title max 100 characters, description max 500 — the contract rejects longer text."; return; }
-        if (state.gate !== "holder") {
-          els.formMsg.textContent = "The gate check comes first: connect a wallet holding an Agent ID in the Check your Agent ID section above, then post.";
-          document.getElementById("gate").scrollIntoView({ behavior: "smooth" });
-          return;
-        }
         let deadline = 0;
         const deadlineRaw = els.deadline.value;
         if (deadlineRaw) {
           deadline = Math.floor(new Date(deadlineRaw).getTime() / 1000);
           if (!deadline || deadline <= Math.floor(Date.now() / 1000)) { els.formMsg.textContent = "The deadline must be in the future."; return; }
         }
-        const titleTail = encodeStringTail(title);
-        const descTail = encodeStringTail(desc);
-        const titleBytes = new TextEncoder().encode(title).length;
-        const descOffset = 96 + 32 + Math.ceil(titleBytes / 32) * 32;
-        const data = SEL.createBounty + encodeUint(96) + encodeUint(descOffset) + encodeUint(deadline) + titleTail + descTail;
-        els.postBtn.disabled = true;
-        const original = els.postBtn.textContent;
-        els.postBtn.textContent = "Confirm in your wallet…";
-        try {
-          await sendWrite(data, "Bounty posted.");
-          els.formMsg.textContent = "Posted. Once the transaction confirms, Refresh the board to see it.";
-          els.title.value = ""; els.desc.value = ""; els.deadline.value = "";
-          els.titleCount.textContent = "0"; els.descCount.textContent = "0";
-        } catch (e) {
-          els.formMsg.textContent = "Posting didn't go through: " + shortError(e);
-        } finally {
-          els.postBtn.disabled = false;
-          els.postBtn.textContent = original;
-        }
+        const prompt = createBountyPrompt(title, desc, deadline);
+        showPostPrompt(prompt);
+        els.formMsg.textContent = "Prompt ready — copy it and paste it into your Binance agent chat.";
+        els.postPrompt.focus();
       }
 
       /* ---------- wiring ---------- */
-      els.connect.addEventListener("click", connectWallet);
-      els.switchBtn.addEventListener("click", switchNetwork);
-      els.recheck.addEventListener("click", checkGate);
       $("refreshBtn").addEventListener("click", loadBoard);
       els.boardList.addEventListener("click", handleBoardAction);
       els.form.addEventListener("submit", handlePost);
       els.title.addEventListener("input", () => { els.titleCount.textContent = els.title.value.length; });
       els.desc.addEventListener("input", () => { els.descCount.textContent = els.desc.value.length; });
-      // Wallet providers often inject after the page loads (especially in
-      // in-app wallet browsers), so detect now and retry on load; if a
-      // provider shows up late while the gate says "no wallet", re-check.
-      rescanProvider();
-      requestEIP6963();
-      window.addEventListener("load", () => {
-        [500, 1500, 3000].forEach((ms) => setTimeout(() => {
-          const had = !!provider;
-          rescanProvider();
-          requestEIP6963();
-          if (!had && provider && state.gate === "nowallet") checkGate();
-        }, ms));
+      els.copyPostPrompt.addEventListener("click", async () => {
+        const ok = await copyText(els.postPrompt.value);
+        els.postPromptCopied.textContent = ok
+          ? "Prompt copied — paste it into your Binance agent chat."
+          : "Copy didn't work in this browser — select the text above and copy it yourself.";
       });
-      checkGate();
       loadBoard();
 </script>
 </body>
