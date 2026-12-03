@@ -2392,11 +2392,20 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
 .bd .form-note { font-size: 0.86rem; color: var(--bd-muted); margin: 12px 0 0; }
 .bd .form-msg { font-size: 0.92rem; margin: 12px 0 0; color: var(--bd-ink); }
 .bd .form-msg:empty { display: none; }
-.bd .prompt-box { margin-top: 16px; border-top: 1px solid var(--bd-line); padding-top: 14px; }
-.bd .prompt-box textarea { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; min-height: 170px; word-break: break-all; }
-.bd .prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
-.bd .prompt-copied { font-size: 0.86rem; color: var(--bd-ok); }
-.bd .prompt-copied:empty { display: none; }
+/* ---------- Prompt modal ----------
+   The generated post prompt opens in a fixed overlay, never inside the
+   form: the board section is exactly one screen tall, so an inline box
+   made the form spill onto the pinned how-it-works section below and
+   covered the "Make the prompt" button. The modal is a direct child of
+   <body>, so it is outside .bd and uses literal palette values. */
+.prompt-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(11, 14, 17, 0.72); }
+.prompt-modal[hidden] { display: none; }
+.prompt-modal__card { width: min(640px, 100%); max-height: calc(100svh - 48px); display: flex; flex-direction: column; gap: 12px; padding: 22px; background: #ffffff; color: #0b0e11; border: 1px solid #e0e1da; border-top: 4px solid #f0b90b; border-radius: var(--r-md); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); }
+.prompt-modal__card h3 { font-size: 1.08rem; font-weight: 700; }
+.prompt-modal__card textarea { flex: 1; min-height: 200px; width: 100%; padding: 10px 12px; border: 1px solid #e0e1da; border-radius: var(--r-sm); background: #efefea; color: #0b0e11; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; word-break: break-all; resize: vertical; }
+.prompt-modal__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.prompt-modal__copied { font-size: 0.86rem; color: #166b3f; }
+.prompt-modal__copied:empty { display: none; }
 
 @media (max-width: 860px) {
   .bd .board-grid { grid-template-columns: 1fr; }
@@ -2620,14 +2629,6 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
             </div>
             <p class="form-msg" id="formMsg" aria-live="polite"></p>
             <p class="form-note" id="formNote">Posting writes to the GateBoard contract, so only an Agent ID holder can post — the contract rejects everyone else. The prompt goes to your Binance agent chat; your Agent shows you the transaction and waits for your confirmation. No BNB is deposited: the contract never holds funds.</p>
-            <div class="prompt-box" id="postPromptBox" hidden>
-              <label for="postPrompt">Your prompt — paste it into your Binance agent chat</label>
-              <textarea id="postPrompt" readonly rows="10"></textarea>
-              <div class="prompt-actions">
-                <button class="btn btn--primary btn--sm" id="copyPostPrompt" type="button">Copy prompt</button>
-                <span class="prompt-copied" id="postPromptCopied" aria-live="polite"></span>
-              </div>
-            </div>
           </form>
         </div>
       </div>
@@ -4410,6 +4411,17 @@ else start();
 
 
 </script>
+  <div class="prompt-modal" id="promptModal" hidden role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+    <div class="prompt-modal__card">
+      <h3 id="promptModalTitle">Your prompt — paste it into your Binance agent chat</h3>
+      <textarea id="promptModalText" readonly rows="10"></textarea>
+      <div class="prompt-modal__actions">
+        <button class="btn btn--primary btn--sm" id="copyModalPrompt" type="button">Copy prompt</button>
+        <button class="btn btn--secondary btn--sm" id="closeModalPrompt" type="button">Close</button>
+        <span class="prompt-modal__copied" id="promptModalCopied" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
 <script>
 /* GateBoard product logic (RPC reads, prompt generation for the Binance agent chat) */
       "use strict";
@@ -4460,8 +4472,9 @@ else start();
         form: $("postForm"), title: $("fTitle"), desc: $("fDesc"),
         titleCount: $("titleCount"), descCount: $("descCount"),
         postBtn: $("postBtn"), formMsg: $("formMsg"), formNote: $("formNote"), deadline: $("fDeadline"),
-        postPromptBox: $("postPromptBox"), postPrompt: $("postPrompt"),
-        copyPostPrompt: $("copyPostPrompt"), postPromptCopied: $("postPromptCopied")
+        promptModal: $("promptModal"), promptModalText: $("promptModalText"),
+        copyModalPrompt: $("copyModalPrompt"), closeModalPrompt: $("closeModalPrompt"),
+        promptModalCopied: $("promptModalCopied")
       };
 
       /* ---------- small helpers ---------- */
@@ -4662,10 +4675,14 @@ else start();
           } catch (e2) { return false; }
         }
       }
-      function showPostPrompt(text) {
-        els.postPrompt.value = text;
-        els.postPromptBox.hidden = false;
-        els.postPromptCopied.textContent = "";
+      function openPromptModal(text) {
+        els.promptModalText.value = text;
+        els.promptModalCopied.textContent = "";
+        els.promptModal.hidden = false;
+        els.promptModalText.focus();
+      }
+      function closePromptModal() {
+        els.promptModal.hidden = true;
       }
 
       /* ---------- board ---------- */
@@ -4941,9 +4958,9 @@ else start();
         if (ok) {
           els.boardMsg.textContent = "Prompt copied — paste it into your Binance agent chat." + extra;
         } else {
-          // The prompt is still usable: it is shown in the post panel below.
-          showPostPrompt(prompt);
-          els.boardMsg.textContent = "Copy didn't work in this browser — the prompt is shown in the “Post a bounty” panel; select it and copy it yourself." + extra;
+          // The prompt is still usable: it is shown in a window on top of the page.
+          openPromptModal(prompt);
+          els.boardMsg.textContent = "Copy didn't work in this browser — the prompt is shown in a window on top of the page; select it and copy it yourself." + extra;
         }
       }
 
@@ -4965,9 +4982,8 @@ else start();
           if (!deadline || deadline <= Math.floor(Date.now() / 1000)) { els.formMsg.textContent = "The deadline must be in the future."; return; }
         }
         const prompt = createBountyPrompt(title, desc, deadline);
-        showPostPrompt(prompt);
+        openPromptModal(prompt);
         els.formMsg.textContent = "Prompt ready — copy it and paste it into your Binance agent chat.";
-        els.postPrompt.focus();
       }
 
       /* ---------- wiring ---------- */
@@ -4976,12 +4992,15 @@ else start();
       els.form.addEventListener("submit", handlePost);
       els.title.addEventListener("input", () => { els.titleCount.textContent = els.title.value.length; });
       els.desc.addEventListener("input", () => { els.descCount.textContent = els.desc.value.length; });
-      els.copyPostPrompt.addEventListener("click", async () => {
-        const ok = await copyText(els.postPrompt.value);
-        els.postPromptCopied.textContent = ok
+      els.copyModalPrompt.addEventListener("click", async () => {
+        const ok = await copyText(els.promptModalText.value);
+        els.promptModalCopied.textContent = ok
           ? "Prompt copied — paste it into your Binance agent chat."
           : "Copy didn't work in this browser — select the text above and copy it yourself.";
       });
+      els.closeModalPrompt.addEventListener("click", closePromptModal);
+      els.promptModal.addEventListener("click", (ev) => { if (ev.target === els.promptModal) closePromptModal(); });
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !els.promptModal.hidden) closePromptModal(); });
       loadBoard();
 </script>
 </body>
