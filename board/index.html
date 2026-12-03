@@ -317,6 +317,13 @@ main > :is(.hero, .section--hero) {
   main > :is(.hero, .section--hero):has(> :is(.wrap, .container)) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; }
   main > :is(.hero, .section--hero) > :is(.wrap, .container) { height: auto; }
 }
+/* a wide viewport: the hero's words are ~430px and its window ~460px, so a full screen leaves
+   half a viewport of empty black below both (the dead gap the browser check flagged). Let the
+   hero stand on its content instead, at least 660px so the art still holds the window (cut by
+   its bottom edge, as the collage deal intends) and the note card below the bounty row */
+@media (min-width: 1024px) {
+  main > :is(.hero, .section--hero) { height: auto; min-height: 660px; }
+}
 :is(.hero, .section--hero) > .wrap > .hero-strip { grid-row: 2; max-height: 96px; }
 @media (max-width: 639px) { :is(.hero, .section--hero) > .wrap > .hero-strip { display: none; } }
 .section--hero .section-head { max-width: 860px; }
