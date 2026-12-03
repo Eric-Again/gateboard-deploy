@@ -341,6 +341,14 @@ main > :is(.hero, .section--hero) {
      form over the pinned how-it-works section below, covering its heading
      and the "Make the prompt" button, so the board stands on its content too. */
   main > section#board { height: auto; }
+  /* the footer is the same shape: its close (heading + wide button) plus
+     its links, disclaimers and legal row are more than one short laptop
+     screen tall, and at desktop the kit keeps footer.closing at a fixed
+     100svh. The footer's own grid row for the close is minmax(0, 1fr), so
+     when the content does not fit the row shrinks and the wide yellow
+     button spills over the links below it. Let the footer stand on its
+     content too. (Tablet and phone already get height auto.) */
+  footer.closing { height: auto; }
 }
 :is(.hero, .section--hero) > .wrap > .hero-strip { grid-row: 2; max-height: 96px; }
 @media (max-width: 639px) { :is(.hero, .section--hero) > .wrap > .hero-strip { display: none; } }
