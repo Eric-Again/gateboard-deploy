@@ -2423,7 +2423,7 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
 .d-side > span.is-on { background: rgb(0 0 0 / .05); color: #0b0e11; font-weight: 500; }
 .d-side > span i { width: 14px; height: 14px; border-radius: 4px; background: currentColor; opacity: .3; flex: none; }
 .d-side .d-side__label { font-size: 13px; color: #8a8f94; height: 26px; margin-top: 8px; }
-.d-main { padding: 16px 18px; display: grid; align-content: start; gap: 12px; min-width: 0; }
+.d-main { padding: 16px var(--ly-cut-room) 16px 18px; display: grid; align-content: start; gap: 12px; min-width: 0; } /* the frame cuts 28px off this window's right edge; the 48px right padding keeps the chip and buttons clear of the cut */
 .d-main__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .d-main__head h4 { font: 600 16px/1.2 var(--font-text); letter-spacing: -0.01em; margin: 0; color: inherit; }
 .d-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 7px; background: #0b0e11; color: #fff; font-size: 13px; font-weight: 500; }
