@@ -4808,14 +4808,18 @@ else start();
           btn.className = "btn btn--primary btn--sm";
           btn.dataset.action = "apply";
           btn.dataset.id = b.id;
-          btn.disabled = pastDeadline;
-          btn.title = pastDeadline ? "Deadline has passed." : "";
+          btn.disabled = pastDeadline || !isValidHandle(normaliseHandle(input.value));
+          btn.title = pastDeadline ? "Deadline has passed." : "Type your X handle first — the button turns on once it's valid.";
           btn.textContent = "Copy apply prompt";
+          // A tap with no handle used to do nothing and leave the old text
+          // on the clipboard, so the next paste showed a stale prompt.
+          // The button stays off until a valid handle is typed.
+          input.addEventListener("input", () => { btn.disabled = pastDeadline || !isValidHandle(normaliseHandle(input.value)); });
           row.appendChild(btn);
           actions.appendChild(row);
           const hint = document.createElement("p");
           hint.className = "form-note";
-          hint.textContent = "Copy the prompt, paste it into your Binance agent chat, and your Agent applies for you. The poster checks your X profile before picking — one apply per bounty, type it right.";
+          hint.textContent = "Type your X handle first — the button turns on once it's valid. Copy the prompt, paste it into your Binance agent chat, and your Agent applies for you. The poster checks your X profile before picking — one apply per bounty, type it right.";
           actions.appendChild(hint);
           const cancel = document.createElement("button");
           cancel.type = "button";
