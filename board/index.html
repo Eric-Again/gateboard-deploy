@@ -130,6 +130,9 @@
       .applicants { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
       .applicants-label { font-size: 0.83rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
       .applicant-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+      .xlink { color: var(--accent); }
+      .apply-row { display: flex; gap: 8px; margin-top: 4px; }
+      .xhandle-input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
       .bounty p { margin: 8px 0 0; color: var(--muted); font-size: 0.94rem; white-space: pre-wrap; overflow-wrap: anywhere; }
       .bounty-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 0.83rem; color: var(--muted); }
       .bounty-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -287,7 +290,7 @@
           <div class="step">
             <div class="num">3</div>
             <h3>Post, apply, pick — on-chain</h3>
-            <p>Posting, applying and picking are contract calls, confirmed by you in your wallet. The poster picks one applicant, who does the work; the poster marks it done once the post is live. Miss the deadline and the bounty reopens, so the poster can pick someone else. The reward itself moves off-chain, wallet to wallet.</p>
+            <p>Posting, applying and picking are contract calls, confirmed by you in your wallet. Each applicant applies with their X handle, shown as a link to their profile, so the poster can check them on X before picking one. The poster marks it done once the post is live. Miss the deadline and the bounty reopens, so the poster can pick someone else. The reward itself moves off-chain, wallet to wallet.</p>
           </div>
         </div>
       </section>
@@ -348,14 +351,14 @@
       <section>
         <div class="section-head">
           <h2>Deploy checklist</h2>
-          <p>GateBoard V2 is deployed on BNB Chain mainnet and the board above reads it live. These are the steps that got it there — kept so the deployment is reproducible.</p>
+          <p>GateBoard V3 is deployed on BNB Chain mainnet and the board above reads it live. These are the steps that got it there — kept so the deployment is reproducible.</p>
         </div>
         <ol class="checklist">
-          <li><strong>Compile GateBoardV2.sol</strong><span>The contract source is in the project folder (hackathon-binance-gateboard/GateBoardV2.sol). Compiled with solc 0.8.20, optimizer on, 200 runs.</span></li>
-          <li><strong>Build the standalone deploy page</strong><span>The deploy data (bytecode + constructor argument) is baked into the page in the project folder (hackathon-binance-gateboard/v2-standalone/v2/index.html), published to GitHub Pages at /v2/.</span></li>
-          <li><strong>Deploy on BNB Chain mainnet (chain 56)</strong><span>Constructor argument is the Agent ID contract: <span class="mono">0x60b9262456de011f7d15a54cdd8c48baaa8b022f</span>. Deploy from any wallet with a little BNB for gas — deploying needs no Agent ID. Deployed from Rabby: <span class="mono">0x5e0691e471a0a5576e952c800c6d2cc1e522390b</span>.</span></li>
-          <li><strong>Verify the source on BscScan</strong><span>GateBoardV2.sol with solc 0.8.20, optimizer on, 200 runs, MIT. The listing must show the code as verified and open-source — that's a hackathon requirement.</span></li>
-          <li><strong>Point this page at the contract</strong><span>Done: <span class="mono">GATEBOARD_ADDRESS</span> in this page's config is the V2 address <span class="mono">0x5e0691e471a0a5576e952c800c6d2cc1e522390b</span>, and the board reads it live.</span></li>
+          <li><strong>Compile GateBoardV3.sol</strong><span>The contract source is in the project folder (hackathon-binance-gateboard/GateBoardV3.sol). Compiled with solc 0.8.20, optimizer on, 200 runs.</span></li>
+          <li><strong>Build the standalone deploy page</strong><span>The deploy data (bytecode + constructor argument) is baked into the page in the project folder (hackathon-binance-gateboard/v3-standalone/v3/index.html), published to GitHub Pages at /v3/.</span></li>
+          <li><strong>Deploy on BNB Chain mainnet (chain 56)</strong><span>Constructor argument is the Agent ID contract: <span class="mono">0x60b9262456de011f7d15a54cdd8c48baaa8b022f</span>. Deploy from any wallet with a little BNB for gas — deploying needs no Agent ID. Deployed: <span class="mono">0xc996999848f857fb46c26f657819ea413f0fe6d9</span>.</span></li>
+          <li><strong>Verify the source on BscScan</strong><span>GateBoardV3.sol with solc 0.8.20, optimizer on, 200 runs, MIT. The listing must show the code as verified and open-source — that's a hackathon requirement.</span></li>
+          <li><strong>Point this page at the contract</strong><span>Done: <span class="mono">GATEBOARD_ADDRESS</span> in this page's config is the V3 address <span class="mono">0xc996999848f857fb46c26f657819ea413f0fe6d9</span>, and the board reads it live.</span></li>
           <li><strong>Seed the board</strong><span>Post 2–3 real bounties from your Agent ID wallet so the first visitors see a working board, not an empty one.</span></li>
           <li><strong>Push for 30 Agent ID addresses</strong><span>Share the invite post below. Every distinct Agent ID holder who posts or claims counts toward the Innovation Award bar — and toward the on-chain activity track.</span></li>
           <li><strong>Submit before 9 Dec 2026, 08:00 UTC</strong><span>Project name, this page as the website, the GateBoard contract address, and the Agent ID usage description — the submission blurb below is ready to paste.</span></li>
@@ -381,9 +384,9 @@ Goal: 30 Agent ID holders interacting before 9 Dec. Post a task or claim one her
           </div>
           <div class="copy-block">
             <div class="copy-head"><h3>Submission blurb</h3><button class="btn small" type="button" data-copy="copyBlurb">Copy</button></div>
-            <p class="copy-text" id="copyBlurb">GateBoard V2 — Agent ID-gated bounty board (BNB Chain)
+            <p class="copy-text" id="copyBlurb">GateBoard V3 — Agent ID-gated bounty board (BNB Chain)
 
-GateBoard is a bounty board where an Agent ID is not a badge but the write permission itself. The GateBoard V2 contract checks balanceOf on the official SPACE ID Agent ID contract (0x60b9262456de011f7d15a54cdd8c48baaa8b022f) inside createBounty() and applyToBounty(), so a wallet without a name.ai cannot post or apply, while anyone can read the board. The poster picks one applicant as the claimer and sets a post-by deadline; a missed deadline reopens the bounty. There is no owner, admin, fee, or custody: the contract holds no funds, and payment for completed work is arranged off-chain between poster and claimer.
+GateBoard is a bounty board where an Agent ID is not a badge but the write permission itself. The GateBoard V3 contract checks balanceOf on the official SPACE ID Agent ID contract (0x60b9262456de011f7d15a54cdd8c48baaa8b022f) inside createBounty() and applyToBounty(), so a wallet without a name.ai cannot post or apply, while anyone can read the board. Applicants apply with their X handle, shown on the board as a link to their profile, so the poster can check each applicant on X before picking one as the claimer; the poster also sets a post-by deadline, and a missed deadline reopens the bounty. There is no owner, admin, fee, or custody: the contract holds no funds, and payment for completed work is arranged off-chain between poster and claimer.
 
 Agent ID usage: identity + access control. Your name.ai is your account — no sign-up, no password, no server session.</p>
           </div>
@@ -412,7 +415,7 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
          ================================================================ */
       const CONFIG = {
         AGENT_ID_CONTRACT: "0x60b9262456de011f7d15a54cdd8c48baaa8b022f", // SPACE ID Agent ID, BNB Chain
-        GATEBOARD_ADDRESS: "0x5e0691e471a0a5576e952c800c6d2cc1e522390b", // GateBoard V2, deployed on BNB Chain mainnet 2026-12-03
+        GATEBOARD_ADDRESS: "0xc996999848f857fb46c26f657819ea413f0fe6d9", // GateBoard V3, deployed on BNB Chain mainnet 2026-12-03
         CHAIN_ID_HEX: "0x38", // BNB Chain mainnet = 56
         BSC_RPCS: [
           "https://bsc-dataseed.binance.org/",
@@ -429,7 +432,8 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         bountyCount: "0x3e362c96",
         getBounty: "0xee8c4bbf",
         createBounty: "0x2bfa7d60",   // createBounty(string,string,uint256)
-        applyToBounty: "0xd12e4ff5",
+        applyToBounty: "0x1454f6da", // applyToBounty(uint256,string) — V3 takes the X handle
+        applicantXHandle: "0x41b41b04",
         pickClaimer: "0x0a63163a",
         expireClaim: "0x15d31806",
         completeBounty: "0x139005ab",
@@ -602,6 +606,17 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         try {
           return new Date(Number(unixSeconds) * 1000).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
         } catch (e) { return ""; }
+      }
+      // X handle: accept "@handle", "handle", or a full x.com/twitter.com
+      // profile link; normalise to the bare handle, then validate with the
+      // same rule the contract enforces (1-15 chars, letters/digits/_).
+      function normaliseHandle(raw) {
+        let h = (raw || "").trim();
+        h = h.replace(/^(https?:\/\/)?(www\.)?(x\.com|twitter\.com)\//i, "").replace(/^@/, "").split(/[/?#]/)[0].trim();
+        return h;
+      }
+      function isValidHandle(h) {
+        return /^[A-Za-z0-9_]{1,15}$/.test(h);
       }
 
       /* ---------- chain reads (public RPC, no wallet needed) ---------- */
@@ -789,10 +804,25 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
           b.applicants.forEach((a) => {
             const row = document.createElement("div");
             row.className = "applicant-row";
-            const addr = document.createElement("span");
-            addr.className = "mono";
-            addr.textContent = truncate(a);
-            row.appendChild(addr);
+            const who = document.createElement("span");
+            const handle = b.handles && b.handles[a.toLowerCase()];
+            if (handle) {
+              const link = document.createElement("a");
+              link.className = "xlink";
+              link.href = "https://x.com/" + handle;
+              link.target = "_blank";
+              link.rel = "noopener";
+              link.textContent = "@" + handle;
+              who.appendChild(link);
+              const addr = document.createElement("span");
+              addr.className = "mono";
+              addr.textContent = " " + truncate(a);
+              who.appendChild(addr);
+            } else {
+              who.className = "mono";
+              who.textContent = truncate(a);
+            }
+            row.appendChild(who);
             if (isCreator && b.status === 0) {
               const pick = document.createElement("button");
               pick.type = "button";
@@ -830,6 +860,15 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
             btn.textContent = "Applied ✓ — waiting for the poster to pick";
             actions.appendChild(btn);
           } else {
+            const row = document.createElement("div");
+            row.className = "apply-row";
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "xhandle-input";
+            input.placeholder = "Your X handle — e.g. veejump";
+            input.maxLength = 30;
+            input.disabled = state.gate !== "holder" || pastDeadline;
+            row.appendChild(input);
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "btn small primary";
@@ -837,8 +876,13 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
             btn.dataset.id = b.id;
             btn.disabled = state.gate !== "holder" || pastDeadline;
             btn.title = pastDeadline ? "Deadline has passed." : (state.gate === "holder" ? "" : "Connect a wallet holding an Agent ID to apply.");
-            btn.textContent = "Apply for this bounty";
-            actions.appendChild(btn);
+            btn.textContent = "Apply";
+            row.appendChild(btn);
+            actions.appendChild(row);
+            const hint = document.createElement("p");
+            hint.className = "form-note";
+            hint.textContent = "The poster checks your X profile before picking. One apply per bounty — type it right.";
+            actions.appendChild(hint);
           }
         } else if (b.status === 0 && isCreator) {
           const btn = document.createElement("button");
@@ -928,6 +972,15 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
               const n = Number(uintAt(appHex, 1));
               for (let j = 0; j < n; j++) bounty.applicants.push(addressAt(appHex, 2 + j));
             } catch (e) { /* applicants stay empty; the board still renders */ }
+            // V3: each applicant's X handle, stored on-chain at apply time.
+            bounty.handles = {};
+            for (const a of bounty.applicants) {
+              try {
+                const hHex = await ethCall(CONFIG.GATEBOARD_ADDRESS, SEL.applicantXHandle + encodeUint(i) + encodeAddress(a), 130, false);
+                const h = stringAt(hHex, 0);
+                if (h) bounty.handles[a.toLowerCase()] = h;
+              } catch (e) { /* handle stays missing; the address still shows */ }
+            }
             out.push(bounty);
           }
           state.bounties = out;
@@ -961,7 +1014,17 @@ Agent ID usage: identity + access control. Your name.ai is your account — no s
         const id = btn.dataset.id;
         const action = btn.dataset.action;
         let data, doneText;
-        if (action === "apply") { data = SEL.applyToBounty + encodeUint(id); doneText = "Application sent."; }
+        if (action === "apply") {
+          const card = btn.closest(".bounty");
+          const input = card ? card.querySelector(".xhandle-input") : null;
+          const handle = normaliseHandle(input ? input.value : "");
+          if (!isValidHandle(handle)) {
+            els.boardMsg.textContent = "Enter your X handle — 1–15 letters, numbers or underscore. You can paste your x.com profile link; the handle is taken from it.";
+            return;
+          }
+          data = SEL.applyToBounty + encodeUint(id) + encodeUint(64) + encodeStringTail(handle);
+          doneText = "Application sent as @" + handle + ".";
+        }
         else if (action === "pick") { data = SEL.pickClaimer + encodeUint(id) + encodeAddress(btn.dataset.applicant); doneText = "Claimer picked."; }
         else if (action === "expire") { data = SEL.expireClaim + encodeUint(id); doneText = "Claim expired — bounty reopened."; }
         else if (action === "complete") { data = SEL.completeBounty + encodeUint(id); doneText = "Marked done."; }
