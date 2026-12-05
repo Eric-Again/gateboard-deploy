@@ -317,6 +317,24 @@ main > :is(.hero, .section--hero) {
   main > :is(.hero, .section--hero):has(> :is(.wrap, .container)) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; }
   main > :is(.hero, .section--hero) > :is(.wrap, .container) { height: auto; }
 }
+/* a landscape phone (640-1023px wide, ~390px tall) falls between the phone rule above and the
+   desktop rule below, so the hero kept its fixed 100svh here. Measured live at 844x390, the
+   hero's content is 790px tall against a 390px hero, so 400px of it — the art window and the
+   "Your name.ai is the key." line — overflowed visibly over the gate section, and the gate
+   card sat over the art. The 6eddcb5c fix set #gate and #board to height auto, but those were
+   never the overflowing sections; the hero was. Same treatment as the phone rule: the hero
+   stands on its content, at least the first screen. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  main > :is(.hero, .section--hero) { height: auto; min-height: 100vh; min-height: 100svh; }
+  main > :is(.hero, .section--hero) > :is(.wrap, .container) { height: auto; }
+  /* the collage art too: at this width it is 220px tall (the max-width 1023px rule) while the
+     window inside it is 460px tall, so the window is cut and the note card — anchored 16px
+     above the art's bottom, 167px tall — lands on top of the bounty title (ends 201px into
+     the art), hiding its start. Measured live at 844x390. The art must be at least
+     201 + 32 + 167 + 16 = 416px so the note starts 32px below the title, the way the
+     desktop 580px rule does the same job. */
+  .hero--collage .hero__art { min-height: 416px; }
+}
 /* a wide viewport: the hero's words are ~360-430px and its window ~460px, so a full screen
    leaves half a viewport of empty black below both (the dead gap the browser check flagged).
    Let the hero stand on its content instead: one grid row (there is no strip), and the art, not
